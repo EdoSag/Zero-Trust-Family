@@ -1043,7 +1043,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get hubEmptyBody =>
-      'When your family shares calendar events in ZT Calendar, lists in ZT Tasks or medicines in ZT Meds with this circle, they show up here together.';
+      'When your family shares calendar events in ZT Calendar, lists in ZT Tasks, medicines in ZT Meds or documents in ZT Wallet with this circle, they show up here together.';
 
   @override
   String get hubReadOnly => 'To change something, open the app it comes from.';
@@ -1053,4 +1053,20 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get hubTomorrow => 'Tomorrow';
+
+  @override
+  String get hubDocuments => 'Family documents';
+
+  @override
+  String hubExpires(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String hubExpired(String date) {
+    return 'Expired $date';
+  }
+
+  @override
+  String get hubInWallet => 'Details in ZT Wallet';
 }

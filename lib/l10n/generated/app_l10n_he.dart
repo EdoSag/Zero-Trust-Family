@@ -1036,7 +1036,7 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get hubEmptyBody =>
-      'כשבני המשפחה משתפים עם המעגל אירועים ב-ZT Calendar, רשימות ב-ZT Tasks או תרופות ב-ZT Meds, הם יופיעו כאן יחד.';
+      'כשבני המשפחה משתפים עם המעגל אירועים ב-ZT Calendar, רשימות ב-ZT Tasks, תרופות ב-ZT Meds או מסמכים ב-ZT Wallet, הם יופיעו כאן יחד.';
 
   @override
   String get hubReadOnly => 'כדי לשנות משהו, פתחו את האפליקציה שהוא מגיע ממנה.';
@@ -1046,4 +1046,20 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get hubTomorrow => 'מחר';
+
+  @override
+  String get hubDocuments => 'מסמכי המשפחה';
+
+  @override
+  String hubExpires(String date) {
+    return 'בתוקף עד $date';
+  }
+
+  @override
+  String hubExpired(String date) {
+    return 'פג תוקף ב-$date';
+  }
+
+  @override
+  String get hubInWallet => 'הפרטים ב-ZT Wallet';
 }

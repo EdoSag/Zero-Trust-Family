@@ -764,8 +764,26 @@
     }
   },
   "hubEmptyTitle": "Nothing shared with this circle yet",
-  "hubEmptyBody": "When your family shares calendar events in ZT Calendar, lists in ZT Tasks or medicines in ZT Meds with this circle, they show up here together.",
+  "hubEmptyBody": "When your family shares calendar events in ZT Calendar, lists in ZT Tasks, medicines in ZT Meds or documents in ZT Wallet with this circle, they show up here together.",
   "hubReadOnly": "To change something, open the app it comes from.",
   "hubToday": "Today",
-  "hubTomorrow": "Tomorrow"
+  "hubTomorrow": "Tomorrow",
+  "hubDocuments": "Family documents",
+  "hubExpires": "Expires {date}",
+  "hubExpired": "Expired {date}",
+  "hubInWallet": "Details in ZT Wallet",
+  "@hubExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@hubExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
