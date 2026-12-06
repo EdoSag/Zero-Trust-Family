@@ -1732,7 +1732,7 @@ abstract class AppL10n {
   /// No description provided for @hubEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'When your family shares calendar events in ZT Calendar, lists in ZT Tasks or medicines in ZT Meds with this circle, they show up here together.'**
+  /// **'When your family shares calendar events in ZT Calendar, lists in ZT Tasks, medicines in ZT Meds or documents in ZT Wallet with this circle, they show up here together.'**
   String get hubEmptyBody;
 
   /// No description provided for @hubReadOnly.
@@ -1752,6 +1752,30 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Tomorrow'**
   String get hubTomorrow;
+
+  /// No description provided for @hubDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Family documents'**
+  String get hubDocuments;
+
+  /// No description provided for @hubExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String hubExpires(String date);
+
+  /// No description provided for @hubExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired {date}'**
+  String hubExpired(String date);
+
+  /// No description provided for @hubInWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Details in ZT Wallet'**
+  String get hubInWallet;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

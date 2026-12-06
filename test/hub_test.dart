@@ -123,6 +123,18 @@ void main() {
       at: today.add(const Duration(days: 1, hours: 8)),
     ),
     item('notes/note/x', 'Wifi password', 'notes.note'),
+    item(
+      'wallet/item/dad/passport',
+      'Passport',
+      'wallet.item',
+      due: DateTime(2027, 6, 1),
+    ),
+    item(
+      'wallet/item/mum/kupat',
+      'Maccabi card',
+      'wallet.item',
+      due: DateTime(2026, 1, 31),
+    ),
     // No summary: left out.
     LocalItem(
       itemId: 'tasks/item/bare',
@@ -148,6 +160,8 @@ void main() {
       expect(hub.medsToday.map((i) => i.title), ['Ritalin 10 mg', 'Vitamin D']);
       expect(hub.medsToday.first.done, isTrue);
       expect(hub.other.single.title, 'Wifi password');
+      // ZT Wallet's cards and documents, by name.
+      expect(hub.documents.map((i) => i.title), ['Maccabi card', 'Passport']);
       expect(hub.isEmpty, isFalse);
     });
 
@@ -195,9 +209,19 @@ void main() {
       );
       await tester.pumpAndSettle();
       final meds = tester.getRect(find.byKey(const Key('hub-meds')));
+      final documents = tester.getRect(find.byKey(const Key('hub-documents')));
       final other = tester.getRect(find.byKey(const Key('hub-other')));
-      expect(other.top, greaterThan(meds.bottom));
+      expect(documents.top, greaterThan(meds.bottom));
+      expect(other.top, greaterThan(documents.bottom));
       expect(find.textContaining('Taken'), findsOneWidget);
+      expect(
+        find.text('Expires Jun 1, 2027 · Details in ZT Wallet'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Expired Jan 31, 2026 · Details in ZT Wallet'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('empty: says where items come from', (tester) async {

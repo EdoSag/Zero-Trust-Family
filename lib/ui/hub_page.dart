@@ -95,6 +95,10 @@ class _HubBody extends StatelessWidget {
           for (final i in hub.medsToday)
             _ItemTile(item: i, icon: Icons.medication_outlined, timeOnly: true),
         ],
+        if (hub.documents.isNotEmpty) ...[
+          heading(l.hubDocuments, const Key('hub-documents')),
+          for (final i in hub.documents) _DocumentTile(item: i),
+        ],
         if (hub.other.isNotEmpty) ...[
           heading(l.hubOther, const Key('hub-other')),
           for (final i in hub.other)
@@ -128,6 +132,39 @@ String hubWhen(AppL10n l, DateTime at, DateTime now, {bool timeOnly = false}) {
       ? l.hubTomorrow
       : DateFormat.MMMEd(l.localeName).format(local);
   return '$date $time';
+}
+
+/// A card or document from ZT Wallet: its name and when it runs out (or a
+/// pass's time). The details stay in ZT Wallet.
+class _DocumentTile extends StatelessWidget {
+  const _DocumentTile({required this.item});
+
+  final HubItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final now = DateTime.now();
+    final at = item.summary.at, due = item.summary.due;
+    final today = DateTime(now.year, now.month, now.day);
+    final expired = due != null && due.toLocal().isBefore(today);
+    final parts = <String>[
+      if (at != null) hubWhen(l, at, now),
+      if (due != null)
+        expired
+            ? l.hubExpired(DateFormat.yMMMd(l.localeName).format(due.toLocal()))
+            : l.hubExpires(
+                DateFormat.yMMMd(l.localeName).format(due.toLocal()),
+              ),
+      l.hubInWallet,
+    ];
+    return ListTile(
+      key: Key('hub-item-${item.itemId}'),
+      leading: const Icon(Icons.account_balance_wallet_outlined),
+      title: Text(item.title),
+      subtitle: Text(parts.join(' · ')),
+    );
+  }
 }
 
 class _ItemTile extends StatelessWidget {
