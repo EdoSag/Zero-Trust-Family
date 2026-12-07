@@ -1776,6 +1776,42 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Details in ZT Wallet'**
   String get hubInWallet;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'ZT Privacy\'s score and how many things it points out, for members who choose to show them here. Never which things or which apps.'**
+  String get privacyIntro;
+
+  /// No description provided for @privacyShowMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my privacy score here'**
+  String get privacyShowMine;
+
+  /// No description provided for @privacyShowMineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From ZT Privacy on this phone, updated when this circle is opened.'**
+  String get privacyShowMineHint;
+
+  /// No description provided for @privacyMemberLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score} · {open, plural, =0{nothing to fix} =1{1 thing to look at} other{{open} things to look at}} · {date}'**
+  String privacyMemberLine(int score, int open, String date);
+
+  /// No description provided for @privacyNoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open ZT Privacy once first.'**
+  String get privacyNoScore;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
