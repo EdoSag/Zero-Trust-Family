@@ -1069,4 +1069,33 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get hubInWallet => 'Details in ZT Wallet';
+
+  @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacyIntro =>
+      'ZT Privacy\'s score and how many things it points out, for members who choose to show them here. Never which things or which apps.';
+
+  @override
+  String get privacyShowMine => 'Show my privacy score here';
+
+  @override
+  String get privacyShowMineHint =>
+      'From ZT Privacy on this phone, updated when this circle is opened.';
+
+  @override
+  String privacyMemberLine(int score, int open, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      open,
+      locale: localeName,
+      other: '$open things to look at',
+      one: '1 thing to look at',
+      zero: 'nothing to fix',
+    );
+    return 'Score $score · $_temp0 · $date';
+  }
+
+  @override
+  String get privacyNoScore => 'Open ZT Privacy once first.';
 }

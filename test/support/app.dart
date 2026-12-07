@@ -10,6 +10,7 @@ import 'package:zerotrust_family/data/history.dart';
 import 'package:zerotrust_family/data/hub.dart';
 import 'package:zerotrust_family/data/locations.dart';
 import 'package:zerotrust_family/data/places.dart';
+import 'package:zerotrust_family/data/privacy.dart';
 import 'package:zerotrust_family/data/reminders.dart';
 import 'package:zerotrust_family/l10n/l10n.dart';
 import 'package:zerotrust_family/location/alerts.dart';
@@ -374,6 +375,8 @@ Widget app(
   List<DriveSummary> drives = const [],
   List<OpenReminder> reminders = const [],
   FamilyHub hub = const FamilyHub(),
+  PrivacyReading privacy = const NoPrivacyApp(),
+  Map<String, MemberPrivacy> privacyShown = const {},
 }) {
   alertStore = InMemoryAlertStore(alerts);
   locationServer = InMemoryLocationServer();
@@ -398,6 +401,11 @@ Widget app(
       circleLocationsProvider.overrideWith((ref, spaceId) async => locations),
       circlePlacesProvider.overrideWith((ref, spaceId) async => places),
       circleHubProvider.overrideWith((ref, spaceId) async => hub),
+      privacyReaderProvider.overrideWithValue(FakePrivacyReader(privacy)),
+      circlePrivacyProvider.overrideWith((ref, spaceId) async => privacyShown),
+      privacyShareActionsProvider.overrideWith(
+        (ref) => privacyActions = FakePrivacyShareActions(ref),
+      ),
       circleEventsProvider.overrideWith((ref, spaceId) async => events),
       alertStoreProvider.overrideWithValue(alertStore),
       myDrivesProvider.overrideWith((ref) async => drives),
@@ -437,10 +445,52 @@ Widget app(
           ref.watch(placeActionsProvider);
           ref.watch(alertActionsProvider);
           ref.watch(reminderActionsProvider);
+          ref.watch(privacyShareActionsProvider);
           return child!;
         },
       ),
       home: home,
     ),
   );
+}
+
+/// ZT Privacy on the phone, as a test wants it.
+class FakePrivacyReader implements PrivacyReader {
+  const FakePrivacyReader(this.reading);
+  final PrivacyReading reading;
+
+  @override
+  Future<PrivacyReading> read() async => reading;
+}
+
+late FakePrivacyShareActions privacyActions;
+
+/// Records turning the score on and off, and refreshes.
+class FakePrivacyShareActions extends PrivacyShareActions {
+  FakePrivacyShareActions(super.ref);
+
+  final calls = <String>[];
+
+  /// What [show] answers: false as if ZT Privacy had no score yet.
+  bool showWorks = true;
+
+  @override
+  Future<bool> show(String spaceId) async {
+    calls.add('show $spaceId');
+    return showWorks;
+  }
+
+  @override
+  Future<void> hide(String spaceId) async => calls.add('hide $spaceId');
+
+  @override
+  Future<void> refresh(
+    String spaceId,
+    MemberPrivacy shown,
+    PrivacySummary now,
+  ) async {
+    if (PrivacyShareActions.needsRefresh(shown, now)) {
+      calls.add('refresh $spaceId');
+    }
+  }
 }

@@ -1062,4 +1062,33 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get hubInWallet => 'הפרטים ב-ZT Wallet';
+
+  @override
+  String get privacyTitle => 'פרטיות';
+
+  @override
+  String get privacyIntro =>
+      'הציון של ZT Privacy וכמה דברים היא מצביעה עליהם, אצל חברי המעגל שבחרו להראות אותם כאן. אף פעם לא אילו דברים או אילו אפליקציות.';
+
+  @override
+  String get privacyShowMine => 'להראות כאן את ציון הפרטיות שלי';
+
+  @override
+  String get privacyShowMineHint =>
+      'מ-ZT Privacy בטלפון הזה, מתעדכן כשפותחים את המעגל הזה.';
+
+  @override
+  String privacyMemberLine(int score, int open, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      open,
+      locale: localeName,
+      other: '$open דברים לבדוק',
+      one: 'דבר אחד לבדוק',
+      zero: 'אין מה לתקן',
+    );
+    return 'ציון $score · $_temp0 · $date';
+  }
+
+  @override
+  String get privacyNoScore => 'יש לפתוח את ZT Privacy פעם אחת קודם.';
 }

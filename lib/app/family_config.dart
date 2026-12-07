@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 
-
 /// Family in the suite. Not in the core's `ZtSuite` list yet, so the other
 /// apps don't link to it before it's released.
 const ZtSuiteApp familySuiteApp = ZtSuiteApp(

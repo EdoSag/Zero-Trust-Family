@@ -279,5 +279,11 @@
   "hubDocuments": "מסמכי המשפחה",
   "hubExpires": "בתוקף עד {date}",
   "hubExpired": "פג תוקף ב-{date}",
-  "hubInWallet": "הפרטים ב-ZT Wallet"
+  "hubInWallet": "הפרטים ב-ZT Wallet",
+  "privacyTitle": "פרטיות",
+  "privacyIntro": "הציון של ZT Privacy וכמה דברים היא מצביעה עליהם, אצל חברי המעגל שבחרו להראות אותם כאן. אף פעם לא אילו דברים או אילו אפליקציות.",
+  "privacyShowMine": "להראות כאן את ציון הפרטיות שלי",
+  "privacyShowMineHint": "מ-ZT Privacy בטלפון הזה, מתעדכן כשפותחים את המעגל הזה.",
+  "privacyMemberLine": "ציון {score} · {open, plural, =0{אין מה לתקן} =1{דבר אחד לבדוק} other{{open} דברים לבדוק}} · {date}",
+  "privacyNoScore": "יש לפתוח את ZT Privacy פעם אחת קודם."
 }

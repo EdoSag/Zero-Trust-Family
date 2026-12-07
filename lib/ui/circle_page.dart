@@ -19,6 +19,7 @@ import 'history_page.dart';
 import 'history_section.dart';
 import 'hub_page.dart';
 import 'places_section.dart';
+import 'privacy_card.dart';
 import 'safety_card.dart';
 import 'share_card.dart';
 import 'trip_page.dart';
@@ -178,6 +179,7 @@ class _CirclePageState extends ConsumerState<CirclePage> {
                     )
                   : null,
             ),
+          PrivacyCard(spaceId: spaceId, members: circle.members, me: me),
           PlacesSection(spaceId: spaceId, locations: locations, names: names),
           RecentSection(spaceId: spaceId, names: names),
           HistorySection(spaceId: spaceId, isOwner: circle.isAdmin),

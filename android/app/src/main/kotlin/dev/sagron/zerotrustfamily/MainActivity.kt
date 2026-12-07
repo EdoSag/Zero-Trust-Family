@@ -41,6 +41,17 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+        // Read by lib/data/privacy.dart.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zt_family/privacy")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "read" -> Thread {
+                        val values = PrivacySummaryReader.read(applicationContext)
+                        runOnUiThread { result.success(values) }
+                    }.start()
+                    else -> result.notImplemented()
+                }
+            }
         handleIntent(intent)
     }
 

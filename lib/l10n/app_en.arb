@@ -785,5 +785,24 @@
         "type": "String"
       }
     }
-  }
+  },
+  "privacyTitle": "Privacy",
+  "privacyIntro": "ZT Privacy's score and how many things it points out, for members who choose to show them here. Never which things or which apps.",
+  "privacyShowMine": "Show my privacy score here",
+  "privacyShowMineHint": "From ZT Privacy on this phone, updated when this circle is opened.",
+  "privacyMemberLine": "Score {score} · {open, plural, =0{nothing to fix} =1{1 thing to look at} other{{open} things to look at}} · {date}",
+  "@privacyMemberLine": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyNoScore": "Open ZT Privacy once first."
 }

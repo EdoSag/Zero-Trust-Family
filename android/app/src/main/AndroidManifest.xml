@@ -87,6 +87,9 @@
             android:value="2" />
     </application>
     <queries>
+        <!-- ZT Privacy's score and open count, shown in a circle only when
+             the member turns it on there. -->
+        <package android:name="dev.sagron.zerotrustprivacy"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

@@ -49,6 +49,13 @@ Zero-Trust apps, built on
 - **Family hub:** the circle is also the family space of the other apps.
   It shows, read-only, events from ZT Calendar, task lists from ZT Tasks
   and today's doses from ZT Meds that members chose to show there.
+- **Privacy in the circle:** a member with ZT Privacy can show the circle
+  their privacy score and how many things it points out (never which
+  things or which apps), per circle, switched off by default. It is read
+  from ZT Privacy on that phone (`PrivacySummaryReader.kt`, same signing
+  key only), kept as an item only that member can write
+  (`family.me/<user id>/privacy`), and brought up to date when the circle
+  is opened. Switching it off deletes the item.
 
 Safety is always free: the map, places, alerts, check-ins, the safety
 timer, SOS and 7 days of history. Plus adds more than 5 places, up to 30
