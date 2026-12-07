@@ -197,6 +197,23 @@ void main() {
       expect(privacyActions.calls, ['refresh c1', 'hide c1']);
     });
 
+    testWidgets(
+      'mine shown, no ZT Privacy on this phone: can still be hidden',
+      (tester) async {
+        await open(
+          tester,
+          shown: {
+            mum: MemberPrivacy(userId: mum, score: 60, open: 6, at: checked),
+          },
+        );
+        final toggle = find.byKey(const Key('privacy-show-mine'));
+        expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(privacyActions.calls, ['hide c1']);
+      },
+    );
+
     testWidgets('Hebrew on a small phone with big text fits', (tester) async {
       await open(
         tester,

@@ -106,7 +106,9 @@ class _PrivacyCardState extends ConsumerState<PrivacyCard> {
                   l.privacyMemberLine(p.score, p.open, dates.format(p.at)),
                 ),
               ),
-            if (hasApp && me != null)
+            // Showing mine can always be stopped, even from a phone
+            // without ZT Privacy.
+            if (me != null && (hasApp || mine != null))
               SwitchListTile(
                 key: const Key('privacy-show-mine'),
                 title: Text(l.privacyShowMine),
