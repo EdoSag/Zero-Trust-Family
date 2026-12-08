@@ -285,5 +285,9 @@
   "privacyShowMine": "להראות כאן את ציון הפרטיות שלי",
   "privacyShowMineHint": "מ-ZT Privacy בטלפון הזה, מתעדכן כשפותחים את המעגל הזה.",
   "privacyMemberLine": "ציון {score} · {open, plural, =0{אין מה לתקן} =1{דבר אחד לבדוק} other{{open} דברים לבדוק}} · {date}",
-  "privacyNoScore": "יש לפתוח את ZT Privacy פעם אחת קודם."
+  "privacyNoScore": "יש לפתוח את ZT Privacy פעם אחת קודם.",
+  "needsAccountTitle": "ל-ZT Family צריך חשבון",
+  "needsAccountBody": "המעגל שלך משתף מקומות, צ'ק-אינים והתראות זה עם זה, וזה עובר דרך חשבון ZT שלך. הכל מוצפן מקצה לקצה: אנחנו לא יכולים לראות איפה מישהו נמצא.",
+  "needsAccountOthers": "שאר אפליקציות ZT עובדות גם בלי חשבון.",
+  "needsAccountContinue": "כניסה או יצירת חשבון"
 }

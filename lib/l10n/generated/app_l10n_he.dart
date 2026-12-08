@@ -1091,4 +1091,17 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get privacyNoScore => 'יש לפתוח את ZT Privacy פעם אחת קודם.';
+
+  @override
+  String get needsAccountTitle => 'ל-ZT Family צריך חשבון';
+
+  @override
+  String get needsAccountBody =>
+      'המעגל שלך משתף מקומות, צ\'ק-אינים והתראות זה עם זה, וזה עובר דרך חשבון ZT שלך. הכל מוצפן מקצה לקצה: אנחנו לא יכולים לראות איפה מישהו נמצא.';
+
+  @override
+  String get needsAccountOthers => 'שאר אפליקציות ZT עובדות גם בלי חשבון.';
+
+  @override
+  String get needsAccountContinue => 'כניסה או יצירת חשבון';
 }

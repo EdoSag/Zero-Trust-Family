@@ -1098,4 +1098,17 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get privacyNoScore => 'Open ZT Privacy once first.';
+
+  @override
+  String get needsAccountTitle => 'ZT Family needs an account';
+
+  @override
+  String get needsAccountBody =>
+      'Your circle shares places, check-ins and alerts with each other, and that goes through your ZT account. It stays end-to-end encrypted: we can\'t see where anyone is.';
+
+  @override
+  String get needsAccountOthers => 'The other ZT apps work without an account.';
+
+  @override
+  String get needsAccountContinue => 'Sign in or create an account';
 }
