@@ -1812,6 +1812,30 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Open ZT Privacy once first.'**
   String get privacyNoScore;
+
+  /// No description provided for @needsAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ZT Family needs an account'**
+  String get needsAccountTitle;
+
+  /// No description provided for @needsAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your circle shares places, check-ins and alerts with each other, and that goes through your ZT account. It stays end-to-end encrypted: we can\'t see where anyone is.'**
+  String get needsAccountBody;
+
+  /// No description provided for @needsAccountOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'The other ZT apps work without an account.'**
+  String get needsAccountOthers;
+
+  /// No description provided for @needsAccountContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account'**
+  String get needsAccountContinue;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

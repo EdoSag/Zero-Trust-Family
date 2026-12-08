@@ -804,5 +804,9 @@
       }
     }
   },
-  "privacyNoScore": "Open ZT Privacy once first."
+  "privacyNoScore": "Open ZT Privacy once first.",
+  "needsAccountTitle": "ZT Family needs an account",
+  "needsAccountBody": "Your circle shares places, check-ins and alerts with each other, and that goes through your ZT account. It stays end-to-end encrypted: we can't see where anyone is.",
+  "needsAccountOthers": "The other ZT apps work without an account.",
+  "needsAccountContinue": "Sign in or create an account"
 }

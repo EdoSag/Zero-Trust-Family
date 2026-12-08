@@ -10,131 +10,86 @@ import '../data/locations.dart';
 import '../platform/links.dart';
 import '../ui/home_page.dart';
 import '../ui/join.dart';
-import 'auth_providers.dart';
+import '../l10n/l10n.dart';
 import 'email_links.dart';
 
-/// Routes between the shared account screens and Family.
+/// The shared account gate ([ZtAccountGate]) around Family.
 ///
-/// Signed out: sign in or create an account. Signed in but locked (cold
-/// start, auto-lock): unlock with the account password or biometrics. A new
-/// recovery key is always shown, and confirmed, before the vault opens.
-class AppGate extends ConsumerStatefulWidget {
+/// Family shares places with the people in a circle, which goes through
+/// the account, so there is no "Use without an account" here. Signed out,
+/// it first says why ([_NeedsAccount]), then shows sign-in. Signed in:
+/// unlock with the password or biometrics, recovery key first.
+class AppGate extends StatelessWidget {
   const AppGate({super.key});
 
   @override
-  ConsumerState<AppGate> createState() => _AppGateState();
+  Widget build(BuildContext context) => ZtAccountGate(
+    allowLocal: false,
+    emailRedirectTo: EmailLinks.confirmed,
+    passwordResetRedirectTo: EmailLinks.passwordReset,
+    signedOutBuilder: (context, signIn) => _NeedsAccount(signIn: signIn),
+    home: (_) => const FamilyHome(),
+  );
 }
 
-class _AppGateState extends ConsumerState<AppGate> with WidgetsBindingObserver {
-  /// Stays on the sign-in screen until it hands back a result, even though
-  /// Supabase reports the session a moment earlier.
-  late bool _signingIn = ref.read(currentUserProvider) == null;
-  UnlockResult? _awaitingRecoveryKey;
+/// Why Family needs an account, before [signIn].
+class _NeedsAccount extends StatefulWidget {
+  const _NeedsAccount({required this.signIn});
+
+  final Widget signIn;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
+  State<_NeedsAccount> createState() => _NeedsAccountState();
+}
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  /// A key still waiting behind the recovery-key screen is zeroed when the
-  /// app leaves the foreground, so coming back asks for the password.
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      final pending = _awaitingRecoveryKey;
-      if (pending != null) {
-        pending.dek.fillRange(0, pending.dek.length, 0);
-        setState(() => _awaitingRecoveryKey = null);
-      }
-    }
-  }
-
-  void _onUnlocked(UnlockResult result) {
-    if (!mounted) return;
-    if (result.newRecoveryKey != null) {
-      setState(() {
-        _signingIn = false;
-        _awaitingRecoveryKey = result;
-      });
-      return;
-    }
-    setState(() => _signingIn = false);
-    ref
-        .read(vaultControllerProvider.notifier)
-        .unlock(result.dek, legacyDek: result.legacyDek);
-  }
-
-  void _forgotPassword() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          ZtForgotPasswordScreen(redirectTo: EmailLinks.passwordReset),
-    ),
-  );
+class _NeedsAccountState extends State<_NeedsAccount> {
+  bool _go = false;
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(vaultControllerProvider, (_, VaultState next) {
-      // Don't leave a page open over a locked vault.
-      if (next is VaultLocked) {
-        Navigator.of(context).popUntil((r) => r.isFirst);
-      }
-    });
-    ref.listen(currentUserProvider, (_, user) {
-      if (user == null) {
-        ref.read(vaultControllerProvider.notifier).lock();
-        setState(() => _signingIn = true);
-      }
-    });
-
-    final pending = _awaitingRecoveryKey;
-    if (pending != null) {
-      return ZtRecoveryKeyScreen(
-        recoveryKey: pending.newRecoveryKey!,
-        onDone: () {
-          setState(() => _awaitingRecoveryKey = null);
-          ref
-              .read(vaultControllerProvider.notifier)
-              .unlock(pending.dek, legacyDek: pending.legacyDek);
-        },
-      );
-    }
-
-    if (ref.watch(passwordRecoveryProvider)) {
-      return ZtResetPasswordScreen(
-        onUnlocked: (result) {
-          ref.read(passwordRecoveryProvider.notifier).done();
-          _onUnlocked(result);
-        },
-      );
-    }
-
-    final user = ref.watch(currentUserProvider);
-    if (user == null || _signingIn) {
-      return ZtSignInScreen(
-        emailRedirectTo: EmailLinks.confirmed,
-        onUnlocked: _onUnlocked,
-        onForgotPassword: _forgotPassword,
-      );
-    }
-
-    if (ref.watch(vaultControllerProvider) is VaultLocked) {
-      return ZtUnlockScreen(
-        email: user.email,
-        onUnlocked: _onUnlocked,
-        onSignOut: () => ref.read(accountServiceProvider).signOut(),
-        onForgotPassword: _forgotPassword,
-      );
-    }
-
-    return const FamilyHome();
+    if (_go) return widget.signIn;
+    final l = context.l;
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(ZtSpacing.lg),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: ZtBrandMark(app: ZtSuite.family)),
+                  const SizedBox(height: ZtSpacing.lg),
+                  Text(
+                    l.needsAccountTitle,
+                    key: const Key('needs-account-title'),
+                    style: theme.textTheme.headlineSmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: ZtSpacing.md),
+                  Text(l.needsAccountBody, textAlign: TextAlign.center),
+                  const SizedBox(height: ZtSpacing.sm),
+                  Text(
+                    l.needsAccountOthers,
+                    style: theme.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: ZtSpacing.lg),
+                  FilledButton(
+                    key: const Key('needs-account-continue'),
+                    onPressed: () => setState(() => _go = true),
+                    child: Text(l.needsAccountContinue),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
