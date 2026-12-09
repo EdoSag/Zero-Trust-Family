@@ -523,9 +523,32 @@ class ShareEngine {
         state.circles.every((c) => c.stale)) {
       return SosAllResult.off;
     }
-    // One is on already (and may still be reaching the other circles).
-    if (state.sos != null) return SosAllResult.sent;
     final crash = state.crash;
+    final sos = state.sos;
+    if (sos != null) {
+      // One is on already. Done, unless it went to one circle only (the
+      // button in the app): then the other circles get it now, and it
+      // keeps trying for those it can't reach yet.
+      final covered =
+          crash != null ||
+          state.circles.every((c) => c.stale || sos.spaces.contains(c.spaceId));
+      if (!covered) {
+        await store.save(
+          state.copyWith(
+            crash: () => CrashRun(
+              at: now,
+              deadline: now,
+              lat: _lastFix?.lat,
+              lng: _lastFix?.lng,
+              sent: sos.spaces,
+              manual: true,
+            ),
+          ),
+        );
+        await _load(now);
+      }
+      return SosAllResult.sent;
+    }
     await store.save(
       state.copyWith(
         // A crash that was counting down goes out now, as the crash it is.
