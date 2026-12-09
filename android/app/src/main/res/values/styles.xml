@@ -15,4 +15,10 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
+    <!-- The SOS screen (SosActivity): red edge to edge, in light and dark. -->
+    <style name="SosTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/sos_screen_background</item>
+        <item name="android:statusBarColor">#FFB3261E</item>
+        <item name="android:navigationBarColor">#FFB3261E</item>
+    </style>
 </resources>

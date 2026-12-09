@@ -146,6 +146,78 @@ class _SafetyCardState extends ConsumerState<SafetyCard> {
     );
   }
 
+  /// The SOS quick settings tile and home screen widget: what they do,
+  /// and a button to add each.
+  Future<void> _shortcuts() async {
+    final l = context.l;
+    final service = ref.read(shareServiceProvider);
+    Future<void> add(
+      BuildContext dialog,
+      Future<SosShortcut> Function() ask, {
+      String? added,
+      required String byHand,
+    }) async {
+      final result = await ask();
+      if (!dialog.mounted) return;
+      Navigator.pop(dialog);
+      if (!mounted) return;
+      final text = switch (result) {
+        SosShortcut.added => added,
+        // Android's own sheet is asking where to put it.
+        SosShortcut.asked => null,
+        SosShortcut.byHand => byHand,
+      };
+      if (text != null) showSnack(context, text);
+    }
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        icon: const Icon(Icons.sos),
+        title: Text(l.sosShortcuts),
+        // Taller than a small phone's dialog: it scrolls.
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.sosShortcutsBody),
+              const SizedBox(height: 16),
+              FilledButton.tonalIcon(
+                key: const Key('sos-add-tile'),
+                onPressed: () => add(
+                  dialog,
+                  service.addSosTile,
+                  added: l.sosTileAdded,
+                  byHand: l.sosTileByHand,
+                ),
+                icon: const Icon(Icons.dashboard_customize_outlined),
+                label: Text(l.sosAddTile),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                key: const Key('sos-add-widget'),
+                onPressed: () => add(
+                  dialog,
+                  service.addSosWidget,
+                  byHand: l.sosWidgetByHand,
+                ),
+                icon: const Icon(Icons.widgets_outlined),
+                label: Text(l.sosAddWidget),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: Text(l.close),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
@@ -217,6 +289,13 @@ class _SafetyCardState extends ConsumerState<SafetyCard> {
                 enabled: !_busy && sos == null,
                 onSend: () =>
                     _send((a) => a.startSos(widget.spaceId), done: l.sosSent),
+              ),
+              const SizedBox(height: 4),
+              TextButton.icon(
+                key: const Key('sos-shortcuts'),
+                onPressed: _shortcuts,
+                icon: const Icon(Icons.add_to_home_screen),
+                label: Text(l.sosShortcuts),
               ),
             ],
           ],

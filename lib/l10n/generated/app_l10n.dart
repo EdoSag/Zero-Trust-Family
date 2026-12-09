@@ -1836,6 +1836,102 @@ abstract class AppL10n {
   /// In en, this message translates to:
   /// **'Sign in or create an account'**
   String get needsAccountContinue;
+
+  /// No description provided for @eventLowBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s battery is low ({percent}%)'**
+  String eventLowBattery(String name, int percent);
+
+  /// No description provided for @eventLowBatteryUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s battery is low'**
+  String eventLowBatteryUnknown(String name);
+
+  /// No description provided for @eventPhoneOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s phone is turning off'**
+  String eventPhoneOff(String name);
+
+  /// No description provided for @lowBatterySwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Low battery alert'**
+  String get lowBatterySwitch;
+
+  /// No description provided for @lowBatteryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When your battery drops to {percent}% or your phone turns off, your circles are told and see where you were.'**
+  String lowBatteryBody(int percent);
+
+  /// No description provided for @sosWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS not sent yet'**
+  String get sosWaitingTitle;
+
+  /// No description provided for @sosWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. ZT Family keeps trying for an hour.'**
+  String get sosWaitingBody;
+
+  /// No description provided for @sosCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel SOS'**
+  String get sosCancel;
+
+  /// No description provided for @sosShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS without opening the app'**
+  String get sosShortcuts;
+
+  /// No description provided for @sosShortcutsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an SOS button to your quick settings or your home screen. It counts down 5 seconds, then sends an SOS with your location to all your circles, even while the phone is locked.'**
+  String get sosShortcutsBody;
+
+  /// No description provided for @sosAddTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add quick settings tile'**
+  String get sosAddTile;
+
+  /// No description provided for @sosAddWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add home screen widget'**
+  String get sosAddWidget;
+
+  /// No description provided for @sosTileAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'The SOS tile is in your quick settings'**
+  String get sosTileAdded;
+
+  /// No description provided for @sosTileByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Open quick settings, tap the pencil, and drag “ZT Family SOS” in'**
+  String get sosTileByHand;
+
+  /// No description provided for @sosWidgetByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press your home screen, pick Widgets, then ZT Family'**
+  String get sosWidgetByHand;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

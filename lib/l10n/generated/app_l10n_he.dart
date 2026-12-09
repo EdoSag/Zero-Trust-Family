@@ -1104,4 +1104,63 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get needsAccountContinue => 'כניסה או יצירת חשבון';
+
+  @override
+  String eventLowBattery(String name, int percent) {
+    return 'הסוללה של $name חלשה ($percent%)';
+  }
+
+  @override
+  String eventLowBatteryUnknown(String name) {
+    return 'הסוללה של $name חלשה';
+  }
+
+  @override
+  String eventPhoneOff(String name) {
+    return 'הטלפון של $name נכבה';
+  }
+
+  @override
+  String get lowBatterySwitch => 'התראת סוללה חלשה';
+
+  @override
+  String lowBatteryBody(int percent) {
+    return 'כשהסוללה יורדת ל-$percent% או כשהטלפון נכבה, המעגלים שלכם מקבלים הודעה ורואים איפה הייתם.';
+  }
+
+  @override
+  String get sosWaitingTitle => 'ה-SOS עדיין לא נשלח';
+
+  @override
+  String get sosWaitingBody => 'אין חיבור. ZT Family ממשיכה לנסות במשך שעה.';
+
+  @override
+  String get sosCancel => 'ביטול ה-SOS';
+
+  @override
+  String get sosShortcuts => 'SOS בלי לפתוח את האפליקציה';
+
+  @override
+  String get sosShortcutsBody =>
+      'הוסיפו כפתור SOS להגדרות המהירות או למסך הבית. הוא סופר 5 שניות לאחור ואז שולח SOS עם המיקום שלכם לכל המעגלים, גם כשהטלפון נעול.';
+
+  @override
+  String get sosAddTile => 'הוספת לחצן להגדרות המהירות';
+
+  @override
+  String get sosAddWidget => 'הוספת וידג׳ט למסך הבית';
+
+  @override
+  String get sosTileAdded => 'לחצן ה-SOS נמצא בהגדרות המהירות';
+
+  @override
+  String get sosTileByHand =>
+      'פתחו את ההגדרות המהירות, לחצו על העיפרון וגררו פנימה את ״ZT Family SOS״';
+
+  @override
+  String get sosWidgetByHand =>
+      'לחצו לחיצה ארוכה על מסך הבית, בחרו ״וידג׳טים״ ואז ZT Family';
+
+  @override
+  String get close => 'סגירה';
 }

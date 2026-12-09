@@ -149,6 +149,23 @@ abstract class ShareServiceControl {
 
   /// For alerts alone (no location needed).
   Future<bool> requestNotifications();
+
+  /// Asks Android to add the SOS quick settings tile, or the SOS home
+  /// screen widget.
+  Future<SosShortcut> addSosTile();
+  Future<SosShortcut> addSosWidget();
+}
+
+/// What came of asking Android for the SOS tile or widget.
+enum SosShortcut {
+  /// It's there (now or already).
+  added,
+
+  /// Android is asking the person (the home screen's "Add" sheet).
+  asked,
+
+  /// This phone can't be asked: the person adds it by hand.
+  byHand,
 }
 
 class SharePermissions {
@@ -379,6 +396,10 @@ class ShareActions {
 
   /// Drive summaries on this phone (kept here; see [setShareDrives]).
   Future<void> setDrives(bool on) => _setting((s) => s.copyWith(drives: on));
+
+  /// Tells the circles when the battery runs low or the phone turns off.
+  Future<void> setLowBatteryAlert(bool on) =>
+      _setting((s) => s.copyWith(lowBatteryAlert: on));
 
   /// Crash detection while driving.
   Future<void> setCrashDetection(bool on) => _setting(

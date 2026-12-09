@@ -7,10 +7,13 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * Channel `zt_family/share` between Dart (`ShareChannel`) and [ShareService].
  *
- * Dart calls `start`, `stop`, `poke`, `notify` (a family alert) and
- * `cancel`. The service calls `started`, `fix`, `motion` and `drive` (driving
- * samples); each answer is a map with `stop`, `locate`, `drive`,
- * `intervalMs`, `wakeAt`, `title`, `text` and `channelName`.
+ * Dart calls `start`, `stop`, `poke`, `notify` (a family alert), `cancel`,
+ * and `addSosTile` / `addSosWidget` (which answer `added`, `asked` or
+ * `byHand`). The service calls `started`, `fix`, `motion`, `drive` (driving
+ * samples), `lowBattery` and `phoneOff`; each answer is a map with `stop`,
+ * `locate`, `drive`, `intervalMs`, `wakeAt`, `lowBattery`, `title`, `text`
+ * and `channelName`. [SosActivity] calls `sosAll`, answered with
+ * `{sos: sent | waiting | off}`.
  */
 object ShareBridge {
     var channel: MethodChannel? = null
@@ -42,6 +45,8 @@ object ShareBridge {
                         if (id != null) AlertNotifier.cancel(app, id)
                         result.success(null)
                     }
+                    "addSosTile" -> SosShortcuts.addTile(app) { result.success(it) }
+                    "addSosWidget" -> result.success(SosShortcuts.addWidget(app))
                     else -> result.notImplemented()
                 }
             }

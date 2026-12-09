@@ -168,6 +168,7 @@ class CrashRun {
     this.lat,
     this.lng,
     this.sent = const [],
+    this.manual = false,
   });
 
   final DateTime at;
@@ -179,7 +180,16 @@ class CrashRun {
   /// the SOS is still being retried for the others (offline).
   final List<String> sent;
 
-  bool get counting => sent.isEmpty;
+  /// Not a crash: an SOS the person sent themselves from the quick
+  /// settings tile or the home screen widget. It has no countdown here (the
+  /// SOS screen counted down already); it only waits to be sent, and is
+  /// retried like a crash's SOS while the phone is offline.
+  final bool manual;
+
+  bool get counting => sent.isEmpty && !manual;
+
+  /// A tile or widget SOS that hasn't reached any circle yet (offline).
+  bool get waiting => sent.isEmpty && manual;
 
   CrashRun copyWith({List<String>? sent}) => CrashRun(
     at: at,
@@ -187,6 +197,7 @@ class CrashRun {
     lat: lat,
     lng: lng,
     sent: sent ?? this.sent,
+    manual: manual,
   );
 
   Map<String, Object?> toJson() => {
@@ -195,6 +206,7 @@ class CrashRun {
     if (lat != null) 'lat': lat,
     if (lng != null) 'lng': lng,
     if (sent.isNotEmpty) 'sent': sent,
+    if (manual) 'manual': true,
   };
 
   static CrashRun? fromJson(Object? json) {
@@ -211,6 +223,7 @@ class CrashRun {
         for (final s in (json['sent'] as List? ?? const []))
           if (s is String) s,
       ],
+      manual: json['manual'] == true,
     );
   }
 }
@@ -233,6 +246,7 @@ class ShareState {
     this.trip,
     this.tripDeletes = const [],
     this.sosEndPending = const [],
+    this.lowBatteryAlert = true,
   });
 
   /// The account that turned sharing on. Another account signing in on
@@ -282,6 +296,10 @@ class ShareState {
   /// while this phone went offline). Retried with every update.
   final List<String> sosEndPending;
 
+  /// Tells the circles when this phone's battery runs low or the phone
+  /// turns off, with where it was.
+  final bool lowBatteryAlert;
+
   bool get sharing => circles.isNotEmpty;
 
   bool pausedAt(DateTime now) =>
@@ -303,6 +321,7 @@ class ShareState {
     TripShare? Function()? trip,
     List<String>? tripDeletes,
     List<String>? sosEndPending,
+    bool? lowBatteryAlert,
   }) => ShareState(
     userId: userId,
     deviceId: deviceId,
@@ -320,6 +339,7 @@ class ShareState {
     trip: trip == null ? this.trip : trip(),
     tripDeletes: tripDeletes ?? this.tripDeletes,
     sosEndPending: sosEndPending ?? this.sosEndPending,
+    lowBatteryAlert: lowBatteryAlert ?? this.lowBatteryAlert,
   );
 
   Map<String, Object?> toJson() => {
@@ -340,6 +360,7 @@ class ShareState {
     if (trip != null) 'trip': trip!.toJson(),
     if (tripDeletes.isNotEmpty) 'tripDeletes': tripDeletes,
     if (sosEndPending.isNotEmpty) 'sosEndPending': sosEndPending,
+    if (!lowBatteryAlert) 'lowBatteryAlert': false,
   };
 
   static ShareState fromJson(Map<String, Object?> json) => ShareState(
@@ -367,6 +388,7 @@ class ShareState {
       for (final d in (json['tripDeletes'] as List? ?? const []))
         if (d is String) d,
     ],
+    lowBatteryAlert: json['lowBatteryAlert'] != false,
     sosEndPending: [
       for (final s in (json['sosEndPending'] as List? ?? const []))
         if (s is String) s,

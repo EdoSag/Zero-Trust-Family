@@ -82,6 +82,24 @@ class ShareChannel implements ShareServiceControl {
         case 'sosEnd':
           await engine.endSos();
           result = await engine.current();
+        // The SOS screen (quick settings tile, home screen widget) after
+        // its countdown. It wants to know how it went, not a schedule; the
+        // service is poked right after and follows.
+        case 'sosAll':
+          final sos = await engine.sosAll();
+          onChanged?.call();
+          if (sos == SosAllResult.sent) {
+            await _sosSent(lookupAppL10n(await _locale()));
+          }
+          return {'sos': sos.name};
+        // The battery ran low (with a position taken for it, when there
+        // was one), or the phone is turning off.
+        case 'lowBattery' || 'phoneOff':
+          result = await engine.onLowBattery(
+            DeviceStatus.fromMap(args),
+            fix: Fix.fromMap(args),
+            off: call.method == 'phoneOff',
+          );
         default:
           throw MissingPluginException(call.method);
       }
@@ -142,6 +160,8 @@ class ShareChannel implements ShareServiceControl {
     }
     if (crash != null && crash.counting) {
       await _crashCountdown(crash, l);
+    } else if (crash != null && crash.waiting) {
+      await _sosWaiting(crash, l);
     } else {
       await _crashOver(state, l);
     }
@@ -159,8 +179,16 @@ class ShareChannel implements ShareServiceControl {
       'title': title,
       'text': text,
       'channelName': l.notifyChannelName,
+      // The service watches the battery and the phone turning off, and
+      // says so once each time the battery gets this low. 0: don't.
+      'lowBattery': !result.stop && (state?.lowBatteryAlert ?? false)
+          ? ShareEngine.lowBatteryAt
+          : 0,
     };
   }
+
+  /// The open app redraws after an SOS from the tile or the widget.
+  void Function()? onChanged;
 
   /// The crash countdown's notification (and, after it, the SOS's).
   static const crashNotification = 0x3fff0001;
@@ -194,28 +222,59 @@ class ShareChannel implements ShareServiceControl {
     }
   }
 
+  /// An SOS from the tile or the widget that couldn't go out yet (no
+  /// connection): says it keeps trying, with a way to call it off.
+  Future<void> _sosWaiting(CrashRun crash, AppL10n l) async {
+    if (_crashShown == crash.at) return;
+    _crashShown = crash.at;
+    try {
+      await _channel.invokeMethod<void>('notify', {
+        'id': crashNotification,
+        'title': l.sosWaitingTitle,
+        'text': l.sosWaitingBody,
+        'quiet': false,
+        'urgent': false,
+        'actionLabel': l.sosCancel,
+        'actionKind': 'crashOk',
+        'channelName': l.alertsChannelName,
+        'quietChannelName': l.alertsQuietChannelName,
+        'urgentChannelName': l.sosChannelName,
+      });
+    } on MissingPluginException {
+      // Tests.
+    }
+  }
+
   /// After a countdown: says the SOS went out (with "I'm safe"), or takes
   /// the countdown away when the driver was OK.
   Future<void> _crashOver(ShareState? state, AppL10n l) async {
     if (_crashShown == null) return;
     _crashShown = null;
+    if (state?.sos != null) return _sosSent(l);
     try {
-      if (state?.sos != null) {
-        await _channel.invokeMethod<void>('notify', {
-          'id': crashNotification,
-          'title': l.crashSosSentTitle,
-          'text': l.crashSosSentBody,
-          'quiet': false,
-          'urgent': false,
-          'actionLabel': l.imSafe,
-          'actionKind': 'sosEnd',
-          'channelName': l.alertsChannelName,
-          'quietChannelName': l.alertsQuietChannelName,
-          'urgentChannelName': l.sosChannelName,
-        });
-      } else {
-        await _channel.invokeMethod<void>('cancel', {'id': crashNotification});
-      }
+      await _channel.invokeMethod<void>('cancel', {'id': crashNotification});
+    } on MissingPluginException {
+      // Tests.
+    }
+  }
+
+  /// "SOS sent to your circles", with "I'm safe": after a crash countdown,
+  /// and after an SOS from the tile or the widget (no app screen is open
+  /// to say so).
+  Future<void> _sosSent(AppL10n l) async {
+    try {
+      await _channel.invokeMethod<void>('notify', {
+        'id': crashNotification,
+        'title': l.crashSosSentTitle,
+        'text': l.crashSosSentBody,
+        'quiet': false,
+        'urgent': false,
+        'actionLabel': l.imSafe,
+        'actionKind': 'sosEnd',
+        'channelName': l.alertsChannelName,
+        'quietChannelName': l.alertsQuietChannelName,
+        'urgentChannelName': l.sosChannelName,
+      });
     } on MissingPluginException {
       // Tests.
     }
@@ -402,6 +461,26 @@ class ShareChannel implements ShareServiceControl {
       await _channel.invokeMethod<void>('poke');
     } on MissingPluginException {
       // As above.
+    }
+  }
+
+  @override
+  Future<SosShortcut> addSosTile() => _shortcut('addSosTile');
+
+  @override
+  Future<SosShortcut> addSosWidget() => _shortcut('addSosWidget');
+
+  Future<SosShortcut> _shortcut(String method) async {
+    try {
+      return switch (await _channel.invokeMethod<String>(method)) {
+        'added' => SosShortcut.added,
+        'asked' => SosShortcut.asked,
+        _ => SosShortcut.byHand,
+      };
+    } on MissingPluginException {
+      return SosShortcut.byHand;
+    } on PlatformException {
+      return SosShortcut.byHand;
     }
   }
 

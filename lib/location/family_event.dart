@@ -53,7 +53,14 @@ enum FamilyEventKind {
   remindDone,
 
   /// The reminder [FamilyEvent.ref] was taken back by who set it.
-  remindCancel;
+  remindCancel,
+
+  /// The sender's battery ran low ([FamilyEvent.battery]): where the phone
+  /// was, in case it goes dark.
+  lowBattery,
+
+  /// The sender's phone is turning off: where it was last.
+  phoneOff;
 
   /// Kinds that only fill the history and never ring anyone.
   bool get quiet => this == point || this == drive;

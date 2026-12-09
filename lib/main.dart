@@ -68,6 +68,11 @@ class ZeroTrustFamilyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // An SOS from the tile or the widget shows in the open app at once.
+    final service = ref.watch(shareServiceProvider);
+    if (service is ShareChannel) {
+      service.onChanged = () => ref.read(shareRevisionProvider.notifier).bump();
+    }
     return ZtThemeBuilder(
       builder: (context, theme, darkTheme, mode) => MaterialApp(
         // On-device task switcher label; the store name is Zero-Trust Family.

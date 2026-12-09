@@ -131,6 +131,8 @@ IconData eventIcon(FamilyEventKind kind) => switch (kind) {
   FamilyEventKind.remind => Icons.notification_add_outlined,
   FamilyEventKind.remindDone => Icons.notifications_active_outlined,
   FamilyEventKind.remindCancel => Icons.notifications_off_outlined,
+  FamilyEventKind.lowBattery => Icons.battery_alert_outlined,
+  FamilyEventKind.phoneOff => Icons.power_settings_new,
 };
 
 /// The last day's events: arrivals, check-ins, timers, SOS.
