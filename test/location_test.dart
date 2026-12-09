@@ -708,6 +708,125 @@ void main() {
       expect(await sent(), isEmpty);
     });
 
+    test('tile or widget SOS: every circle, loud, shares live', () async {
+      await mumAt(32.0);
+      mumStore.state = mumStore.state!.copyWith(pausedOpenEnded: true);
+      expect(await mum$.sosAll(), SosAllResult.sent);
+      final state = mumStore.state!;
+      expect(state.sos?.spaces, [circle]);
+      expect(state.crash, isNull);
+      expect(state.pausedOpenEnded, isFalse);
+      expect(state.liveUntil, now.add(ShareEngine.liveAfterAlarm));
+      final sos = (await sent()).single;
+      expect(sos.kind, FamilyEventKind.sos);
+      // A plain SOS, not "may have been in a car crash".
+      expect(sos.crash, isFalse);
+      expect(sos.lat, closeTo(32.0, 1e-6));
+      expect((await dad$.check()).single.urgent, isTrue);
+      // A second tap sends nothing more.
+      expect(await mum$.sosAll(), SosAllResult.sent);
+      expect(await sent(), hasLength(1));
+    });
+
+    test('tile SOS offline: kept, and sent when the phone is back', () async {
+      server.offline = true;
+      expect(await mum$.sosAll(), SosAllResult.waiting);
+      var state = mumStore.state!;
+      expect(state.sos, isNull);
+      expect(state.crash!.manual, isTrue);
+      expect(state.crash!.waiting, isTrue);
+      // Never the crash countdown ("Were you in a crash?").
+      expect(state.crash!.counting, isFalse);
+      expect(CrashRun.fromJson(state.crash!.toJson())!.manual, isTrue);
+
+      server.offline = false;
+      now = now.add(const Duration(minutes: 1));
+      await mum$.current();
+      state = mumStore.state!;
+      expect(state.crash, isNull);
+      expect(state.sos?.spaceId, circle);
+      expect((await sent()).single.crash, isFalse);
+    });
+
+    test('tile SOS, waiting: Cancel SOS calls it off', () async {
+      server.offline = true;
+      expect(await mum$.sosAll(), SosAllResult.waiting);
+      expect(await mum$.cancelCrash(), isTrue);
+      server.offline = false;
+      now = now.add(const Duration(minutes: 1));
+      await mum$.current();
+      expect(mumStore.state!.sos, isNull);
+      expect(await sent(), isEmpty);
+    });
+
+    test('tile SOS without sharing: says so, sends nothing', () async {
+      mumStore.state = mumStore.state!.copyWith(circles: const []);
+      expect(await mum$.sosAll(), SosAllResult.off);
+      expect(mumStore.state!.crash, isNull);
+      expect(await sent(), isEmpty);
+    });
+
+    test(
+      'low battery: the circle hears once, with where the phone was',
+      () async {
+        await mumAt(32.0);
+        now = now.add(const Duration(minutes: 1));
+        await mum$.onLowBattery(
+          const DeviceStatus(battery: 9),
+          fix: fix(now, lat: 32.01),
+        );
+        final low = (await sent()).single;
+        expect(low.kind, FamilyEventKind.lowBattery);
+        expect(low.battery, 9);
+        expect(low.lat, closeTo(32.01, 1e-6));
+        // The map has the same position and battery.
+        final latest = await openCircleLocations(
+          spaceId: circle,
+          rows: await InMemoryLocationBackend(
+            userId: dad,
+            server: server,
+          ).latest(circle),
+          devices: {'$mum/${mumStore.state!.deviceId}': mumDevice},
+          spaceKey: spaceKey,
+        );
+        expect(latest[mum]!.update.battery, 9);
+        expect(latest[mum]!.update.lat, closeTo(32.01, 1e-6));
+        // An ordinary alert: not loud, and muting works.
+        final hit = (await dad$.check()).single;
+        expect(hit.event.kind, FamilyEventKind.lowBattery);
+        expect(hit.urgent, isFalse);
+      },
+    );
+
+    test('phone turning off: the last position goes out', () async {
+      await mumAt(32.0);
+      await mum$.onLowBattery(const DeviceStatus(battery: 2), off: true);
+      final off = (await sent()).single;
+      expect(off.kind, FamilyEventKind.phoneOff);
+      expect(off.lat, closeTo(32.0, 1e-6));
+      expect((await dad$.check()).single.event.kind, FamilyEventKind.phoneOff);
+    });
+
+    test('low battery: nothing while paused or switched off', () async {
+      await mumAt(32.0);
+      mumStore.state = mumStore.state!.copyWith(pausedOpenEnded: true);
+      await mum$.onLowBattery(const DeviceStatus(battery: 9));
+      expect(await sent(), isEmpty);
+      mumStore.state = mumStore.state!.copyWith(
+        pausedOpenEnded: false,
+        lowBatteryAlert: false,
+      );
+      await mum$.onLowBattery(const DeviceStatus(battery: 9));
+      await mum$.onLowBattery(const DeviceStatus(battery: 1), off: true);
+      expect(await sent(), isEmpty);
+      // The switch survives a restart; it is on unless turned off.
+      expect(
+        ShareState.fromJson(mumStore.state!.toJson()).lowBatteryAlert,
+        isFalse,
+      );
+      expect(ShareState.fresh(mum).lowBatteryAlert, isTrue);
+    });
+
     test(
       'history points: spaced out, never while paused, never alert',
       () async {

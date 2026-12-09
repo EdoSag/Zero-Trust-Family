@@ -6,6 +6,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -41,6 +42,11 @@ import io.flutter.plugin.common.MethodChannel
  * or driving, every 10 seconds while sharing live. The significant motion
  * sensor (a hardware trigger that costs next to nothing) wakes the schedule
  * up when a still phone starts moving.
+ *
+ * It also watches the battery and the phone turning off: when the battery
+ * gets low it takes one more position and tells Dart (`lowBattery`), and
+ * on shutdown it tells Dart at once (`phoneOff`), so the circles know where
+ * the phone was before it went dark.
  */
 class ShareService : Service(), LocationListener {
     companion object {
@@ -53,6 +59,15 @@ class ShareService : Service(), LocationListener {
         private const val KEY_TEXT = "text"
         private const val KEY_CHANNEL = "channel"
         private const val ACTION_POKE = "poke"
+
+        /** The low battery alert went out for this discharge. */
+        private const val KEY_LOW_SENT = "lowSent"
+
+        /** The battery counts as fine again this far above the threshold. */
+        private const val LOW_RESET = 5
+
+        /** Waits this long for a position before saying "low battery". */
+        private const val LOW_FIX_MS = 15_000L
 
         /** A button on a family alert ("I'm OK"). */
         const val ACTION_ALERT = "alert"
@@ -123,6 +138,63 @@ class ShareService : Service(), LocationListener {
 
     /** False while only alerts run (not sharing): no positions taken. */
     private var locate = true
+
+    /** Dart's threshold for the low battery alert, in percent; 0 is off. */
+    private var lowAt = 0
+
+    private val batteryWatch = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_BATTERY_CHANGED -> onBattery(intent)
+                // Android gives a few seconds: no new position, just where
+                // the phone was last.
+                Intent.ACTION_SHUTDOWN -> if (locate && lowAt > 0) ask("phoneOff", status())
+            }
+        }
+    }
+
+    /** Once per discharge, when the battery gets down to [lowAt]. */
+    private fun onBattery(intent: Intent?) {
+        intent ?: return
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        if (level < 0 || scale <= 0 || lowAt <= 0) return
+        val percent = level * 100 / scale
+        val charging = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        val p = prefs(this)
+        val sent = p.getBoolean(KEY_LOW_SENT, false)
+        if (charging || percent > lowAt + LOW_RESET) {
+            if (sent) p.edit().putBoolean(KEY_LOW_SENT, false).apply()
+            return
+        }
+        if (!locate || stopped || sent || percent > lowAt) return
+        p.edit().putBoolean(KEY_LOW_SENT, true).apply()
+        lowBattery()
+    }
+
+    /** Tells Dart the battery is low, with a fresh position if one comes. */
+    private fun lowBattery() {
+        holdWake()
+        var done = false
+        fun send(location: Location?) {
+            if (done) return
+            done = true
+            val args = status().toMutableMap()
+            if (location != null) args.putAll(fixArgs(location))
+            ask("lowBattery", args)
+        }
+        main.postDelayed({ send(null) }, LOW_FIX_MS)
+        val provider = provider()
+        if (provider == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            send(null)
+            return
+        }
+        try {
+            locations.getCurrentLocation(provider, null, mainExecutor) { send(it) }
+        } catch (e: SecurityException) {
+            send(null)
+        }
+    }
 
     /** Alerts only: wake Dart now and then to look for new alerts. */
     private val alertsTick = Runnable { ask("started", emptyMap()) }
@@ -262,6 +334,15 @@ class ShareService : Service(), LocationListener {
         }
         // Starts Dart if the service started the app (after a restart).
         FamilyApp.engine(this)
+        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED).apply {
+            addAction(Intent.ACTION_SHUTDOWN)
+        }
+        // Both come from Android itself, never from another app.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(batteryWatch, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(batteryWatch, filter)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -298,6 +379,11 @@ class ShareService : Service(), LocationListener {
 
     override fun onDestroy() {
         stopped = true
+        try {
+            unregisterReceiver(batteryWatch)
+        } catch (e: IllegalArgumentException) {
+            // Wasn't registered.
+        }
         stopDriving()
         stopListening()
         motionSensor?.let { sensors?.cancelTriggerSensor(motion, it) }
@@ -442,13 +528,19 @@ class ShareService : Service(), LocationListener {
 
     override fun onLocationChanged(location: Location) {
         val args = status().toMutableMap()
+        args.putAll(fixArgs(location))
+        ask("fix", args)
+    }
+
+    private fun fixArgs(location: Location): Map<String, Any?> {
+        val args = HashMap<String, Any?>()
         args["lat"] = location.latitude
         args["lng"] = location.longitude
         args["at"] = location.time
         if (location.hasAccuracy()) args["accuracy"] = location.accuracy.toDouble()
         if (location.hasSpeed()) args["speed"] = location.speed.toDouble()
         if (location.hasBearing()) args["heading"] = location.bearing.toDouble()
-        ask("fix", args)
+        return args
     }
 
     @Deprecated("Needed below API 30")
@@ -552,6 +644,12 @@ class ShareService : Service(), LocationListener {
         main.removeCallbacks(alertsTick)
         scheduleWake((answer["wakeAt"] as? Number)?.toLong())
         locate = answer["locate"] != false
+        val low = (answer["lowBattery"] as? Number)?.toInt() ?: 0
+        if (low != lowAt) {
+            lowAt = low
+            // Already low when the alert was turned on (or sharing started).
+            onBattery(registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
+        }
         if (locate && answer["drive"] == true) startDriving() else stopDriving()
         if (!locate) {
             // Alerts only: no location, no motion sensor.

@@ -289,5 +289,21 @@
   "needsAccountTitle": "ל-ZT Family צריך חשבון",
   "needsAccountBody": "המעגל שלך משתף מקומות, צ'ק-אינים והתראות זה עם זה, וזה עובר דרך חשבון ZT שלך. הכל מוצפן מקצה לקצה: אנחנו לא יכולים לראות איפה מישהו נמצא.",
   "needsAccountOthers": "שאר אפליקציות ZT עובדות גם בלי חשבון.",
-  "needsAccountContinue": "כניסה או יצירת חשבון"
+  "needsAccountContinue": "כניסה או יצירת חשבון",
+  "eventLowBattery": "הסוללה של {name} חלשה ({percent}%)",
+  "eventLowBatteryUnknown": "הסוללה של {name} חלשה",
+  "eventPhoneOff": "הטלפון של {name} נכבה",
+  "lowBatterySwitch": "התראת סוללה חלשה",
+  "lowBatteryBody": "כשהסוללה יורדת ל-{percent}% או כשהטלפון נכבה, המעגלים שלכם מקבלים הודעה ורואים איפה הייתם.",
+  "sosWaitingTitle": "ה-SOS עדיין לא נשלח",
+  "sosWaitingBody": "אין חיבור. ZT Family ממשיכה לנסות במשך שעה.",
+  "sosCancel": "ביטול ה-SOS",
+  "sosShortcuts": "SOS בלי לפתוח את האפליקציה",
+  "sosShortcutsBody": "הוסיפו כפתור SOS להגדרות המהירות או למסך הבית. הוא סופר 5 שניות לאחור ואז שולח SOS עם המיקום שלכם לכל המעגלים, גם כשהטלפון נעול.",
+  "sosAddTile": "הוספת לחצן להגדרות המהירות",
+  "sosAddWidget": "הוספת וידג׳ט למסך הבית",
+  "sosTileAdded": "לחצן ה-SOS נמצא בהגדרות המהירות",
+  "sosTileByHand": "פתחו את ההגדרות המהירות, לחצו על העיפרון וגררו פנימה את ״ZT Family SOS״",
+  "sosWidgetByHand": "לחצו לחיצה ארוכה על מסך הבית, בחרו ״וידג׳טים״ ואז ZT Family",
+  "close": "סגירה"
 }

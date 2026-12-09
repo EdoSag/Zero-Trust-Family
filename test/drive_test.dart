@@ -501,6 +501,33 @@ void main() {
       expect((await eventsOf('home')).single.crash, isTrue);
     });
 
+    test(
+      'tile SOS after an in-app SOS to one circle reaches the other too',
+      () async {
+        expect(await engine.startSos('home'), isTrue);
+        expect(store.state!.sos!.spaces, ['home']);
+        // The other circle can't be reached yet: kept, and tried again.
+        server.failing.add('work');
+        expect(await engine.sosAll(), SosAllResult.sent);
+        expect(store.state!.crash!.sent, ['home']);
+        expect(await eventsOf('work'), isEmpty);
+
+        server.failing.clear();
+        now = now.add(const Duration(minutes: 1));
+        await engine.current();
+        final state = store.state!;
+        expect(state.crash, isNull);
+        expect(state.sos!.spaces..sort(), ['home', 'work']);
+        final work = (await eventsOf('work')).single;
+        expect(work.kind, FamilyEventKind.sos);
+        expect(work.crash, isFalse);
+        // The first circle isn't alerted twice.
+        expect(await eventsOf('home'), hasLength(1));
+        expect(await engine.sosAll(), SosAllResult.sent);
+        expect(await eventsOf('work'), hasLength(1));
+      },
+    );
+
     test('crash detection off: a crash is not looked for', () async {
       store.state = store.state!.copyWith(crashDetection: false);
       await engine.onDrive(

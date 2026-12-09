@@ -8,6 +8,8 @@ WHAT IT DOES
 • Check-ins: tap "I'm here" with a short note, or ask someone to check in.
 • Safety timer: "If I don't check in by 23:00, alert my circle." If time runs out, the circle is alerted and sees you live for an hour, even if your phone is off.
 • SOS: hold the button for 2 seconds. Your circle gets a loud alert, even during quiet hours, and sees you live for an hour.
+• SOS without opening the app: a quick settings tile and a home screen widget, with a 5 second countdown, also on the lock screen.
+• Low battery: your circles hear when your battery drops to 10% or your phone turns off, and see where it was.
 • History: where each person was over the last days, as stops and trips. It is kept for 7 days and then deleted by the server, and you can erase yours at any time.
 • Pause: anyone can pause their own sharing, for an hour, until tomorrow, or until they turn it back on. The circle sees "Paused", not where you are.
 

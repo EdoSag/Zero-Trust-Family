@@ -314,7 +314,10 @@ void main() {
     );
     await tester.pumpWidget(
       app(
-        const Scaffold(body: ShareCard(spaceId: 'c1')),
+        // As on the circle page, the card sits in a list that scrolls.
+        const Scaffold(
+          body: SingleChildScrollView(child: ShareCard(spaceId: 'c1')),
+        ),
         family: family,
         share: ShareState.fresh(mum).copyWith(
           circles: [

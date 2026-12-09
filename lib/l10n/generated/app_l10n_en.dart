@@ -1111,4 +1111,64 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get needsAccountContinue => 'Sign in or create an account';
+
+  @override
+  String eventLowBattery(String name, int percent) {
+    return '$name\'s battery is low ($percent%)';
+  }
+
+  @override
+  String eventLowBatteryUnknown(String name) {
+    return '$name\'s battery is low';
+  }
+
+  @override
+  String eventPhoneOff(String name) {
+    return '$name\'s phone is turning off';
+  }
+
+  @override
+  String get lowBatterySwitch => 'Low battery alert';
+
+  @override
+  String lowBatteryBody(int percent) {
+    return 'When your battery drops to $percent% or your phone turns off, your circles are told and see where you were.';
+  }
+
+  @override
+  String get sosWaitingTitle => 'SOS not sent yet';
+
+  @override
+  String get sosWaitingBody =>
+      'No connection. ZT Family keeps trying for an hour.';
+
+  @override
+  String get sosCancel => 'Cancel SOS';
+
+  @override
+  String get sosShortcuts => 'SOS without opening the app';
+
+  @override
+  String get sosShortcutsBody =>
+      'Add an SOS button to your quick settings or your home screen. It counts down 5 seconds, then sends an SOS with your location to all your circles, even while the phone is locked.';
+
+  @override
+  String get sosAddTile => 'Add quick settings tile';
+
+  @override
+  String get sosAddWidget => 'Add home screen widget';
+
+  @override
+  String get sosTileAdded => 'The SOS tile is in your quick settings';
+
+  @override
+  String get sosTileByHand =>
+      'Open quick settings, tap the pencil, and drag “ZT Family SOS” in';
+
+  @override
+  String get sosWidgetByHand =>
+      'Long-press your home screen, pick Widgets, then ZT Family';
+
+  @override
+  String get close => 'Close';
 }

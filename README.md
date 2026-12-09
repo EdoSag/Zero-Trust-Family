@@ -26,7 +26,11 @@ Zero-Trust apps, built on
   and sees you live for an hour, even if your phone is off (every reader's
   phone watches the deadline itself).
 - **SOS:** hold a button for 2 seconds. It rings past quiet hours and
-  muting and shares live for an hour.
+  muting and shares live for an hour. A quick settings tile and a home
+  screen widget send one to every circle without opening the app, after a
+  5 second countdown, also over the lock screen.
+- **Low battery:** when the battery drops to 10% or the phone turns off,
+  the circles are told and see where the phone was (a switch per phone).
 - **History:** each member's stops, trips, check-ins and alerts, a day at a
   time, for as long as the circle keeps it (7 days by default, chosen by
   the owner). Anyone can erase their own history.

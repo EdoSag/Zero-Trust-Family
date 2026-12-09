@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_tile">ZT Family SOS</string>
+    <string name="sos_widget">SOS</string>
+    <string name="sos_widget_description">לחיצה אחת, ספירה לאחור של 5 שניות, ואז SOS עם המיקום שלכם לכל מעגלי המשפחה.</string>
+    <string name="sos_counting">שולחים SOS עם המיקום שלכם למעגלי המשפחה</string>
+    <string name="sos_cancel">ביטול</string>
+    <string name="sos_send_now">שליחה עכשיו</string>
+    <string name="sos_sending">שולחים…</string>
+    <string name="sos_sent">ה-SOS נשלח. המעגלים רואים איפה אתם בזמן אמת במשך שעה. כשאתם בטוחים, לחצו על ״אני בטוח/ה״ בהתראה.</string>
+    <string name="sos_waiting">אין חיבור. ZT Family ממשיכה לנסות לשלוח את ה-SOS במשך שעה.</string>
+    <string name="sos_off">הטלפון הזה עדיין לא משתף מיקום עם מעגל. פתחו את ZT Family והפעילו שיתוף כדי להשתמש ב-SOS.</string>
+    <string name="sos_failed">לא הצלחנו לשלוח את ה-SOS. פתחו את ZT Family ונסו משם.</string>
+    <string name="sos_open_app">פתיחת ZT Family</string>
+    <string name="sos_done">סיום</string>
+    <string name="sos_close">סגירה</string>
+</resources>

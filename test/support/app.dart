@@ -178,6 +178,22 @@ class FakeShareService implements ShareServiceControl {
     requests++;
     return granted;
   }
+
+  /// What Android answers when asked for the SOS tile or widget.
+  SosShortcut shortcut = SosShortcut.added;
+  final shortcuts = <String>[];
+
+  @override
+  Future<SosShortcut> addSosTile() async {
+    shortcuts.add('tile');
+    return shortcut;
+  }
+
+  @override
+  Future<SosShortcut> addSosWidget() async {
+    shortcuts.add('widget');
+    return shortcut;
+  }
 }
 
 /// Records what the share card asks for and keeps the store in step, so

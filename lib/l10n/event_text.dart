@@ -29,6 +29,11 @@ String eventLine(AppL10n l, String name, String? place, FamilyEvent event) {
           ? l.eventRemindDoneSomewhere(name)
           : l.eventRemindDone(name, place),
     FamilyEventKind.remindCancel => l.eventRemindCancel(name),
+    FamilyEventKind.lowBattery =>
+      event.battery == null
+          ? l.eventLowBatteryUnknown(name)
+          : l.eventLowBattery(name, event.battery!),
+    FamilyEventKind.phoneOff => l.eventPhoneOff(name),
     FamilyEventKind.drive => l.eventDrive(
       name,
       km(l, event.drive?.distanceM ?? 0),

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the SOS tile, widget and screen (SosActivity). They are plain
+     Android views, shown before Dart runs, so they follow the phone's
+     language. Hebrew: values-iw. -->
+<resources>
+    <string name="sos_label" translatable="false">SOS</string>
+    <string name="sos_tile">ZT Family SOS</string>
+    <string name="sos_widget">SOS</string>
+    <string name="sos_widget_description">One tap, a 5 second countdown, then an SOS with your location to all your family circles.</string>
+    <string name="sos_counting">Sending an SOS with your location to your family circles</string>
+    <string name="sos_cancel">Cancel</string>
+    <string name="sos_send_now">Send now</string>
+    <string name="sos_sending">Sending…</string>
+    <string name="sos_sent">SOS sent. Your circles see where you are, live, for an hour. Tap I\'m safe on the notification when you are.</string>
+    <string name="sos_waiting">No connection. ZT Family keeps trying to send your SOS for an hour.</string>
+    <string name="sos_off">This phone doesn\'t share its location with a circle yet. Open ZT Family and turn on sharing to use SOS.</string>
+    <string name="sos_failed">The SOS couldn\'t be sent. Open ZT Family and try from there.</string>
+    <string name="sos_open_app">Open ZT Family</string>
+    <string name="sos_done">Done</string>
+    <string name="sos_close">Close</string>
+</resources>
