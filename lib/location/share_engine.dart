@@ -56,6 +56,18 @@ enum ShareHealth {
   stopped,
 }
 
+/// How an SOS from the quick settings tile or the home screen widget went.
+enum SosAllResult {
+  /// At least one circle has it.
+  sent,
+
+  /// No connection: kept, and tried again every minute for an hour.
+  waiting,
+
+  /// This phone doesn't share its location with any circle.
+  off,
+}
+
 class ShareResult {
   const ShareResult(this.health, this.decision);
   final ShareHealth health;
@@ -89,6 +101,9 @@ class ShareEngine {
 
   /// How long a detected crash counts down before the circle is alerted.
   static const crashCountdown = Duration(seconds: 60);
+
+  /// The circles hear about a battery at or under this (percent).
+  static const lowBatteryAt = 10;
 
   /// Where this phone started moving (a drive starts there).
   Fix? _movingSince;
@@ -496,6 +511,94 @@ class ShareEngine {
     return after?.sos != null && after?.crash == null;
   });
 
+  /// SOS from the quick settings tile or the home screen widget: every
+  /// circle this phone shares with, at once (the SOS screen counted down
+  /// already). Works while the app is locked. Offline, it is kept and
+  /// tried again for an hour, like a crash's SOS.
+  Future<SosAllResult> sosAll() => _serial(() async {
+    final now = _clock();
+    final state = await _load(now);
+    if (state == null ||
+        backend.userId != state.userId ||
+        state.circles.every((c) => c.stale)) {
+      return SosAllResult.off;
+    }
+    final crash = state.crash;
+    final sos = state.sos;
+    if (sos != null) {
+      // One is on already. Done, unless it went to one circle only (the
+      // button in the app): then the other circles get it now, and it
+      // keeps trying for those it can't reach yet.
+      final covered =
+          crash != null ||
+          state.circles.every((c) => c.stale || sos.spaces.contains(c.spaceId));
+      if (!covered) {
+        await store.save(
+          state.copyWith(
+            crash: () => CrashRun(
+              at: now,
+              deadline: now,
+              lat: _lastFix?.lat,
+              lng: _lastFix?.lng,
+              sent: sos.spaces,
+              manual: true,
+            ),
+          ),
+        );
+        await _load(now);
+      }
+      return SosAllResult.sent;
+    }
+    await store.save(
+      state.copyWith(
+        // A crash that was counting down goes out now, as the crash it is.
+        crash: () => crash != null && !crash.manual
+            ? CrashRun(
+                at: crash.at,
+                deadline: now,
+                lat: crash.lat,
+                lng: crash.lng,
+              )
+            : CrashRun(
+                at: crash?.at ?? now,
+                deadline: crash?.deadline ?? now,
+                lat: _lastFix?.lat,
+                lng: _lastFix?.lng,
+                manual: true,
+              ),
+      ),
+    );
+    final after = await _load(now);
+    return after?.sos != null ? SosAllResult.sent : SosAllResult.waiting;
+  });
+
+  /// The battery ran low, or ([off]) the phone is turning off: tells every
+  /// circle where this phone was, and sends its location once more. Not
+  /// while paused, and not when the person turned these alerts off.
+  Future<ShareResult> onLowBattery(
+    DeviceStatus status, {
+    Fix? fix,
+    bool off = false,
+  }) => _serial(() async {
+    _status = status;
+    if (fix != null) _lastFix = fix;
+    final now = _clock();
+    final state = await _load(now);
+    schedule.liveUntil = state?.liveUntil;
+    final decision = schedule.current(now);
+    if (state == null ||
+        !state.sharing ||
+        !state.lowBatteryAlert ||
+        state.pausedAt(now)) {
+      return ShareResult(_healthOf(state, now), decision);
+    }
+    final kind = off ? FamilyEventKind.phoneOff : FamilyEventKind.lowBattery;
+    for (final c in state.circles) {
+      if (!c.stale) await _event(state, c.spaceId, _now(kind, now));
+    }
+    return _send(state, now, decision);
+  });
+
   Future<ShareResult> onMotion() => _serial(() async {
     final now = _clock();
     final state = await _load(now);
@@ -557,7 +660,7 @@ class ShareEngine {
           lat: crash.lat ?? _lastFix?.lat,
           lng: crash.lng ?? _lastFix?.lng,
           battery: _status.battery,
-          crash: true,
+          crash: !crash.manual,
         ),
       );
       if (ok) {

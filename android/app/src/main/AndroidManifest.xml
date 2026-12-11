@@ -27,6 +27,7 @@
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
 
     <application
+        android:allowBackup="false"
         android:label="ZT Family"
         android:supportsRtl="true"
         android:name=".FamilyApp"
@@ -71,6 +72,40 @@
             android:name=".ShareService"
             android:exported="false"
             android:foregroundServiceType="location|remoteMessaging"/>
+        <!-- The SOS screen of the quick settings tile and the home screen
+             widget: a countdown with Cancel, also over the lock screen.
+             Opened only by this app's own tile and widget. -->
+        <activity
+            android:name=".SosActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity="dev.sagron.zerotrustfamily.sos"
+            android:theme="@style/SosTheme"
+            android:turnScreenOn="true"/>
+        <service
+            android:name=".SosTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_sos"
+            android:label="@string/sos_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".SosWidget"
+            android:exported="false"
+            android:label="@string/sos_widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sos_widget_info"/>
+        </receiver>
         <receiver
             android:name=".BootReceiver"
             android:exported="false">
@@ -86,6 +121,9 @@
             android:value="2" />
     </application>
     <queries>
+        <!-- ZT Privacy's score and open count, shown in a circle only when
+             the member turns it on there. -->
+        <package android:name="dev.sagron.zerotrustprivacy"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

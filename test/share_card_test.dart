@@ -187,6 +187,41 @@ void main() {
     expect(find.text("You're not sharing your location"), findsOneWidget);
   });
 
+  testWidgets('low battery alert: on by default, and can be turned off', (
+    tester,
+  ) async {
+    phoneSize(tester);
+    await tester.pumpWidget(
+      app(const CirclePage(spaceId: 'c1'), family: family),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('low-battery-switch')), findsNothing);
+    await tester.tap(find.byKey(const Key('share-on')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('share-consent-continue')));
+    await tester.pumpAndSettle();
+
+    final key = find.byKey(const Key('low-battery-switch'));
+    await tester.ensureVisible(key);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('drops to 10%'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(key).value, isTrue);
+    final card = rect(tester, 'share-card');
+    expect(
+      rect(tester, 'low-battery-switch').bottom,
+      lessThanOrEqualTo(card.bottom),
+    );
+    expect(
+      rect(tester, 'low-battery-switch').top,
+      greaterThanOrEqualTo(rect(tester, 'share-approximate').bottom),
+    );
+
+    await tester.tap(key);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(key).value, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('member status reads paused, charging and time ago', (
     tester,
   ) async {

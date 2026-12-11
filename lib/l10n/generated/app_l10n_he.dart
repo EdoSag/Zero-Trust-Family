@@ -1036,7 +1036,7 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get hubEmptyBody =>
-      'כשבני המשפחה משתפים עם המעגל אירועים ב-ZT Calendar, רשימות ב-ZT Tasks או תרופות ב-ZT Meds, הם יופיעו כאן יחד.';
+      'כשבני המשפחה משתפים עם המעגל אירועים ב-ZT Calendar, רשימות ב-ZT Tasks, תרופות ב-ZT Meds או מסמכים ב-ZT Wallet, הם יופיעו כאן יחד.';
 
   @override
   String get hubReadOnly => 'כדי לשנות משהו, פתחו את האפליקציה שהוא מגיע ממנה.';
@@ -1046,4 +1046,121 @@ class AppL10nHe extends AppL10n {
 
   @override
   String get hubTomorrow => 'מחר';
+
+  @override
+  String get hubDocuments => 'מסמכי המשפחה';
+
+  @override
+  String hubExpires(String date) {
+    return 'בתוקף עד $date';
+  }
+
+  @override
+  String hubExpired(String date) {
+    return 'פג תוקף ב-$date';
+  }
+
+  @override
+  String get hubInWallet => 'הפרטים ב-ZT Wallet';
+
+  @override
+  String get privacyTitle => 'פרטיות';
+
+  @override
+  String get privacyIntro =>
+      'הציון של ZT Privacy וכמה דברים היא מצביעה עליהם, אצל חברי המעגל שבחרו להראות אותם כאן. אף פעם לא אילו דברים או אילו אפליקציות.';
+
+  @override
+  String get privacyShowMine => 'להראות כאן את ציון הפרטיות שלי';
+
+  @override
+  String get privacyShowMineHint =>
+      'מ-ZT Privacy בטלפון הזה, מתעדכן כשפותחים את המעגל הזה.';
+
+  @override
+  String privacyMemberLine(int score, int open, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      open,
+      locale: localeName,
+      other: '$open דברים לבדוק',
+      one: 'דבר אחד לבדוק',
+      zero: 'אין מה לתקן',
+    );
+    return 'ציון $score · $_temp0 · $date';
+  }
+
+  @override
+  String get privacyNoScore => 'יש לפתוח את ZT Privacy פעם אחת קודם.';
+
+  @override
+  String get needsAccountTitle => 'ל-ZT Family צריך חשבון';
+
+  @override
+  String get needsAccountBody =>
+      'המעגל שלך משתף מקומות, צ\'ק-אינים והתראות זה עם זה, וזה עובר דרך חשבון ZT שלך. הכל מוצפן מקצה לקצה: אנחנו לא יכולים לראות איפה מישהו נמצא.';
+
+  @override
+  String get needsAccountOthers => 'שאר אפליקציות ZT עובדות גם בלי חשבון.';
+
+  @override
+  String get needsAccountContinue => 'כניסה או יצירת חשבון';
+
+  @override
+  String eventLowBattery(String name, int percent) {
+    return 'הסוללה של $name חלשה ($percent%)';
+  }
+
+  @override
+  String eventLowBatteryUnknown(String name) {
+    return 'הסוללה של $name חלשה';
+  }
+
+  @override
+  String eventPhoneOff(String name) {
+    return 'הטלפון של $name נכבה';
+  }
+
+  @override
+  String get lowBatterySwitch => 'התראת סוללה חלשה';
+
+  @override
+  String lowBatteryBody(int percent) {
+    return 'כשהסוללה יורדת ל-$percent% או כשהטלפון נכבה, המעגלים שלכם מקבלים הודעה ורואים איפה הייתם.';
+  }
+
+  @override
+  String get sosWaitingTitle => 'ה-SOS עדיין לא נשלח';
+
+  @override
+  String get sosWaitingBody => 'אין חיבור. ZT Family ממשיכה לנסות במשך שעה.';
+
+  @override
+  String get sosCancel => 'ביטול ה-SOS';
+
+  @override
+  String get sosShortcuts => 'SOS בלי לפתוח את האפליקציה';
+
+  @override
+  String get sosShortcutsBody =>
+      'הוסיפו כפתור SOS להגדרות המהירות או למסך הבית. הוא סופר 5 שניות לאחור ואז שולח SOS עם המיקום שלכם לכל המעגלים, גם כשהטלפון נעול.';
+
+  @override
+  String get sosAddTile => 'הוספת לחצן להגדרות המהירות';
+
+  @override
+  String get sosAddWidget => 'הוספת וידג׳ט למסך הבית';
+
+  @override
+  String get sosTileAdded => 'לחצן ה-SOS נמצא בהגדרות המהירות';
+
+  @override
+  String get sosTileByHand =>
+      'פתחו את ההגדרות המהירות, לחצו על העיפרון וגררו פנימה את ״ZT Family SOS״';
+
+  @override
+  String get sosWidgetByHand =>
+      'לחצו לחיצה ארוכה על מסך הבית, בחרו ״וידג׳טים״ ואז ZT Family';
+
+  @override
+  String get close => 'סגירה';
 }

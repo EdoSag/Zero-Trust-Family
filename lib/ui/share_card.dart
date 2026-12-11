@@ -5,6 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../data/locations.dart';
 import '../l10n/l10n.dart';
+import '../location/share_engine.dart';
 import 'common.dart';
 
 /// "Updated 5 min ago", "Paused", "Sharing live", with battery.
@@ -299,6 +300,21 @@ class _ShareCardState extends ConsumerState<ShareCard> {
                         () => ref
                             .read(shareActionsProvider)
                             .setApproximate(widget.spaceId, on),
+                      ),
+              ),
+            if (sharing)
+              SwitchListTile(
+                key: const Key('low-battery-switch'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.lowBatterySwitch),
+                subtitle: Text(l.lowBatteryBody(ShareEngine.lowBatteryAt)),
+                value: state?.lowBatteryAlert ?? true,
+                onChanged: _busy
+                    ? null
+                    : (on) => _run(
+                        () => ref
+                            .read(shareActionsProvider)
+                            .setLowBatteryAlert(on),
                       ),
               ),
           ],

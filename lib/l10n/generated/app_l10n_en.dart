@@ -1043,7 +1043,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get hubEmptyBody =>
-      'When your family shares calendar events in ZT Calendar, lists in ZT Tasks or medicines in ZT Meds with this circle, they show up here together.';
+      'When your family shares calendar events in ZT Calendar, lists in ZT Tasks, medicines in ZT Meds or documents in ZT Wallet with this circle, they show up here together.';
 
   @override
   String get hubReadOnly => 'To change something, open the app it comes from.';
@@ -1053,4 +1053,122 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get hubTomorrow => 'Tomorrow';
+
+  @override
+  String get hubDocuments => 'Family documents';
+
+  @override
+  String hubExpires(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String hubExpired(String date) {
+    return 'Expired $date';
+  }
+
+  @override
+  String get hubInWallet => 'Details in ZT Wallet';
+
+  @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacyIntro =>
+      'ZT Privacy\'s score and how many things it points out, for members who choose to show them here. Never which things or which apps.';
+
+  @override
+  String get privacyShowMine => 'Show my privacy score here';
+
+  @override
+  String get privacyShowMineHint =>
+      'From ZT Privacy on this phone, updated when this circle is opened.';
+
+  @override
+  String privacyMemberLine(int score, int open, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      open,
+      locale: localeName,
+      other: '$open things to look at',
+      one: '1 thing to look at',
+      zero: 'nothing to fix',
+    );
+    return 'Score $score · $_temp0 · $date';
+  }
+
+  @override
+  String get privacyNoScore => 'Open ZT Privacy once first.';
+
+  @override
+  String get needsAccountTitle => 'ZT Family needs an account';
+
+  @override
+  String get needsAccountBody =>
+      'Your circle shares places, check-ins and alerts with each other, and that goes through your ZT account. It stays end-to-end encrypted: we can\'t see where anyone is.';
+
+  @override
+  String get needsAccountOthers => 'The other ZT apps work without an account.';
+
+  @override
+  String get needsAccountContinue => 'Sign in or create an account';
+
+  @override
+  String eventLowBattery(String name, int percent) {
+    return '$name\'s battery is low ($percent%)';
+  }
+
+  @override
+  String eventLowBatteryUnknown(String name) {
+    return '$name\'s battery is low';
+  }
+
+  @override
+  String eventPhoneOff(String name) {
+    return '$name\'s phone is turning off';
+  }
+
+  @override
+  String get lowBatterySwitch => 'Low battery alert';
+
+  @override
+  String lowBatteryBody(int percent) {
+    return 'When your battery drops to $percent% or your phone turns off, your circles are told and see where you were.';
+  }
+
+  @override
+  String get sosWaitingTitle => 'SOS not sent yet';
+
+  @override
+  String get sosWaitingBody =>
+      'No connection. ZT Family keeps trying for an hour.';
+
+  @override
+  String get sosCancel => 'Cancel SOS';
+
+  @override
+  String get sosShortcuts => 'SOS without opening the app';
+
+  @override
+  String get sosShortcutsBody =>
+      'Add an SOS button to your quick settings or your home screen. It counts down 5 seconds, then sends an SOS with your location to all your circles, even while the phone is locked.';
+
+  @override
+  String get sosAddTile => 'Add quick settings tile';
+
+  @override
+  String get sosAddWidget => 'Add home screen widget';
+
+  @override
+  String get sosTileAdded => 'The SOS tile is in your quick settings';
+
+  @override
+  String get sosTileByHand =>
+      'Open quick settings, tap the pencil, and drag “ZT Family SOS” in';
+
+  @override
+  String get sosWidgetByHand =>
+      'Long-press your home screen, pick Widgets, then ZT Family';
+
+  @override
+  String get close => 'Close';
 }

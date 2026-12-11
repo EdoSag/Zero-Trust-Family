@@ -39,13 +39,15 @@ class HubList {
   final int doneCount;
 }
 
-/// L-2: the circle's shared calendar, lists and medicines in one place,
+/// L-2: the circle's shared calendar, lists, medicines and documents in
+/// one place,
 /// read from the items the suite's apps keep in the family circle.
 class FamilyHub {
   const FamilyHub({
     this.comingUp = const [],
     this.lists = const [],
     this.medsToday = const [],
+    this.documents = const [],
     this.other = const [],
   });
 
@@ -59,17 +61,25 @@ class FamilyHub {
   /// Today's medicine doses, by time.
   final List<HubItem> medsToday;
 
+  /// Cards and documents members show from ZT Wallet (WL3), by name.
+  final List<HubItem> documents;
+
   /// Items of other apps, soonest first.
   final List<HubItem> other;
 
   bool get isEmpty =>
-      comingUp.isEmpty && lists.isEmpty && medsToday.isEmpty && other.isEmpty;
+      comingUp.isEmpty &&
+      lists.isEmpty &&
+      medsToday.isEmpty &&
+      documents.isEmpty &&
+      other.isEmpty;
 
   static const days = 14;
 
   static const calendar = 'calendar';
   static const tasks = 'tasks';
   static const meds = 'meds';
+  static const wallet = 'wallet';
 
   /// Builds the hub from a circle's items. ZT Family's own items, deleted
   /// ones, and items without a summary are left out. [now] is local time.
@@ -98,6 +108,7 @@ class FamilyHub {
 
     final comingUp = <HubItem>[];
     final medsToday = <HubItem>[];
+    final documents = <HubItem>[];
     final other = <HubItem>[];
     final listTitles = <String, String>{};
     final listItems = <String?, List<HubItem>>{};
@@ -119,6 +130,8 @@ class FamilyHub {
           if (at != null && !at.isBefore(today) && at.isBefore(tomorrow)) {
             medsToday.add(i);
           }
+        case wallet:
+          documents.add(i);
         default:
           other.add(i);
       }
@@ -152,6 +165,10 @@ class FamilyHub {
       comingUp: comingUp..sort(bySoonest),
       lists: lists,
       medsToday: medsToday..sort(bySoonest),
+      documents: documents
+        ..sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        ),
       other: other..sort(bySoonest),
     );
   }

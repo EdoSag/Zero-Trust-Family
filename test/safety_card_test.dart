@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_family/data/family_data.dart';
+import 'package:zerotrust_family/data/locations.dart';
 import 'package:zerotrust_family/location/share_store.dart';
 import 'package:zerotrust_family/ui/circle_page.dart';
 
@@ -104,6 +105,54 @@ void main() {
       expect(r.width, greaterThanOrEqualTo(card.width - 64));
     }
     expect(sos.bottom, lessThanOrEqualTo(card.bottom));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('SOS without opening the app: adds the tile and the widget', (
+    tester,
+  ) async {
+    await open(tester, share: sharing);
+    final card = rect(tester, 'safety-card');
+    final link = rect(tester, 'sos-shortcuts');
+    expect(link.top, greaterThanOrEqualTo(rect(tester, 'sos').bottom));
+    expect(link.bottom, lessThanOrEqualTo(card.bottom));
+
+    await tapKey(tester, const Key('sos-shortcuts'));
+    expect(find.textContaining('counts down 5 seconds'), findsOneWidget);
+    // Both buttons fit the dialog, one under the other.
+    final dialog = tester.getRect(find.byType(AlertDialog));
+    final tile = rect(tester, 'sos-add-tile');
+    final widget = rect(tester, 'sos-add-widget');
+    expect(widget.top, greaterThanOrEqualTo(tile.bottom));
+    for (final r in [tile, widget]) {
+      expect(r.left, greaterThanOrEqualTo(dialog.left));
+      expect(r.right, lessThanOrEqualTo(dialog.right));
+      expect(r.width, greaterThan(150));
+    }
+    await tester.tap(find.byKey(const Key('sos-add-tile')));
+    await tester.pumpAndSettle();
+    expect(shareService.shortcuts, ['tile']);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('The SOS tile is in your quick settings'), findsOneWidget);
+
+    // A phone that can't be asked: the app says how to add it by hand.
+    shareService.shortcut = SosShortcut.byHand;
+    await tapKey(tester, const Key('sos-shortcuts'));
+    await tester.tap(find.byKey(const Key('sos-add-widget')));
+    await tester.pumpAndSettle();
+    expect(shareService.shortcuts, ['tile', 'widget']);
+    expect(find.textContaining('Long-press your home screen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Hebrew: the SOS shortcuts dialog fits', (tester) async {
+    await open(tester, share: sharing, locale: ZtLanguages.hebrew);
+    await tapKey(tester, const Key('sos-shortcuts'));
+    final dialog = tester.getRect(find.byType(AlertDialog));
+    for (final key in ['sos-add-tile', 'sos-add-widget']) {
+      expect(rect(tester, key).left, greaterThanOrEqualTo(dialog.left));
+      expect(rect(tester, key).right, lessThanOrEqualTo(dialog.right));
+    }
     expect(tester.takeException(), isNull);
   });
 

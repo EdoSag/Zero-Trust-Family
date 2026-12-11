@@ -764,8 +764,96 @@
     }
   },
   "hubEmptyTitle": "Nothing shared with this circle yet",
-  "hubEmptyBody": "When your family shares calendar events in ZT Calendar, lists in ZT Tasks or medicines in ZT Meds with this circle, they show up here together.",
+  "hubEmptyBody": "When your family shares calendar events in ZT Calendar, lists in ZT Tasks, medicines in ZT Meds or documents in ZT Wallet with this circle, they show up here together.",
   "hubReadOnly": "To change something, open the app it comes from.",
   "hubToday": "Today",
-  "hubTomorrow": "Tomorrow"
+  "hubTomorrow": "Tomorrow",
+  "hubDocuments": "Family documents",
+  "hubExpires": "Expires {date}",
+  "hubExpired": "Expired {date}",
+  "hubInWallet": "Details in ZT Wallet",
+  "@hubExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@hubExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyTitle": "Privacy",
+  "privacyIntro": "ZT Privacy's score and how many things it points out, for members who choose to show them here. Never which things or which apps.",
+  "privacyShowMine": "Show my privacy score here",
+  "privacyShowMineHint": "From ZT Privacy on this phone, updated when this circle is opened.",
+  "privacyMemberLine": "Score {score} · {open, plural, =0{nothing to fix} =1{1 thing to look at} other{{open} things to look at}} · {date}",
+  "@privacyMemberLine": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyNoScore": "Open ZT Privacy once first.",
+  "needsAccountTitle": "ZT Family needs an account",
+  "needsAccountBody": "Your circle shares places, check-ins and alerts with each other, and that goes through your ZT account. It stays end-to-end encrypted: we can't see where anyone is.",
+  "needsAccountOthers": "The other ZT apps work without an account.",
+  "needsAccountContinue": "Sign in or create an account",
+  "eventLowBattery": "{name}'s battery is low ({percent}%)",
+  "@eventLowBattery": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "eventLowBatteryUnknown": "{name}'s battery is low",
+  "@eventLowBatteryUnknown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPhoneOff": "{name}'s phone is turning off",
+  "@eventPhoneOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lowBatterySwitch": "Low battery alert",
+  "lowBatteryBody": "When your battery drops to {percent}% or your phone turns off, your circles are told and see where you were.",
+  "@lowBatteryBody": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "sosWaitingTitle": "SOS not sent yet",
+  "sosWaitingBody": "No connection. ZT Family keeps trying for an hour.",
+  "sosCancel": "Cancel SOS",
+  "sosShortcuts": "SOS without opening the app",
+  "sosShortcutsBody": "Add an SOS button to your quick settings or your home screen. It counts down 5 seconds, then sends an SOS with your location to all your circles, even while the phone is locked.",
+  "sosAddTile": "Add quick settings tile",
+  "sosAddWidget": "Add home screen widget",
+  "sosTileAdded": "The SOS tile is in your quick settings",
+  "sosTileByHand": "Open quick settings, tap the pencil, and drag “ZT Family SOS” in",
+  "sosWidgetByHand": "Long-press your home screen, pick Widgets, then ZT Family",
+  "close": "Close"
 }
