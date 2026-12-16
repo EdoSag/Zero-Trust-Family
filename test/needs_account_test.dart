@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zero_trust_core/testing.dart';
 import 'package:zero_trust_core/zero_trust_core.dart';
 import 'package:zerotrust_family/app/app_gate.dart';
 import 'package:zerotrust_family/app/family_config.dart';
 import 'package:zerotrust_family/l10n/l10n.dart';
-
-import 'support/fake_account_backend.dart';
 
 /// Signed out, Family first says why it needs an account (sharing places
 /// with a circle goes through it), then shows sign-in. It never offers to
@@ -27,7 +26,7 @@ void main() {
               InMemoryPreferencesStore(),
             ),
             accountServiceProvider.overrideWith(
-              (ref) => AccountService(FakeAccountBackend()),
+              (ref) => AccountService(FakeAccountBackendWithEvents()),
             ),
             ztLocalVaultProvider.overrideWithValue(
               LocalVault(

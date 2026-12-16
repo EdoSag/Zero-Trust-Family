@@ -7,11 +7,9 @@ import 'package:zero_trust_core/zero_trust_core.dart';
 import '../data/alerts.dart';
 import '../data/family_data.dart';
 import '../data/locations.dart';
-import '../platform/links.dart';
 import '../ui/home_page.dart';
 import '../ui/join.dart';
 import '../l10n/l10n.dart';
-import 'email_links.dart';
 
 /// The shared account gate ([ZtAccountGate]) around Family.
 ///
@@ -25,8 +23,8 @@ class AppGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ZtAccountGate(
     allowLocal: false,
-    emailRedirectTo: EmailLinks.confirmed,
-    passwordResetRedirectTo: EmailLinks.passwordReset,
+    emailRedirectTo: ZtEmailLinks.confirmed,
+    passwordResetRedirectTo: ZtEmailLinks.passwordResetFor('family'),
     signedOutBuilder: (context, signIn) => _NeedsAccount(signIn: signIn),
     home: (_) => const FamilyHome(),
   );
@@ -109,7 +107,7 @@ class _FamilyHomeState extends ConsumerState<FamilyHome> {
   @override
   void initState() {
     super.initState();
-    _links = IncomingLinks.instance.arrived.listen((_) => _takeLinks());
+    _links = ZtJoinLinks.instance.arrived.listen((_) => _takeLinks());
     WidgetsBinding.instance.addPostFrameCallback((_) => _takeLinks());
   }
 
@@ -128,7 +126,7 @@ class _FamilyHomeState extends ConsumerState<FamilyHome> {
       // Taking empties the phone's queue, so a home that has closed (the app
       // locked mid-join) must leave the links for the next one.
       while (mounted) {
-        final links = await IncomingLinks.instance.take();
+        final links = await ZtJoinLinks.instance.take();
         if (links.isEmpty) return;
         for (final link in links) {
           if (!mounted) return;
