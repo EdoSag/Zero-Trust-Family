@@ -27,23 +27,24 @@ dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zero_trust_core
-      # The Core 1.4.0 commit. zt_sharing_ui reaches the core by this
-      # commit, and pub needs both to name the core the same way.
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      # Core Dev at the release D commit, not a release (v1.4.0 is the latest
+      # tag). zt_sharing_ui reaches the core by this commit, and pub needs
+      # both to name the core the same way.
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev, release D (not a release)
   # The suite's sharing screens (invite by link or QR, join, members). Must
   # be the same commit as zero_trust_core.
   zt_sharing_ui:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_sharing_ui
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev, release D (not a release)
   # Place model, "use my current location" and pasted map links (no Google
   # Play services). Same commit as zero_trust_core.
   zt_places:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_places
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev, release D (not a release)
   flutter_riverpod: ^3.5.0
   supabase_flutter: ^2.9.0
   # Reset links from account emails (the core's ZtEmailLinks).
@@ -66,7 +67,7 @@ dev_dependencies:
     git:
       url: https://github.com/EdoSag/Zero-Trust-Core.git
       path: packages/zt_release_checks
-      ref: 53597a6f53a449e4e6d877410ae1b3071868a85b  # v1.4.0
+      ref: f96b1b04ff4959ab101ac30c538e87c3298838c2  # Core Dev, release D (not a release)
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
