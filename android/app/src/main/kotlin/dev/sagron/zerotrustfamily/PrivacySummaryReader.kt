@@ -1,8 +1,8 @@
 package dev.sagron.zerotrustfamily
 
 import android.content.Context
-import android.content.pm.PackageManager
 import android.net.Uri
+import bz.zerotrust.core.ZtSameSigner
 
 /**
  * Reads ZT Privacy's score and how many things are open (never which), for
@@ -18,7 +18,8 @@ object PrivacySummaryReader {
     private fun isPrivacy(context: Context): Boolean {
         val pm = context.packageManager
         return try {
-            pm.checkSignatures(context.packageName, PRIVACY) == PackageManager.SIGNATURE_MATCH &&
+            // Same key: Core's one check (exact current signers, false on any error).
+            ZtSameSigner.matches(context, PRIVACY) &&
                 pm.resolveContentProvider(AUTHORITY, 0)?.packageName == PRIVACY
         } catch (e: RuntimeException) {
             false
